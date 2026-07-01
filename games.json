@@ -6,7 +6,7 @@
     "thumbnail": "assets/thumbnails/binary-tree-escape-room.svg",
     "url": "games/binary_tree_escape_room.html",
     "category": "עצים בינאריים",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי דפנה לוי רשתי"
   },
   {
     "id": "java-class-v1",
@@ -15,25 +15,7 @@
     "thumbnail": "assets/thumbnails/java-class-quest.svg",
     "url": "games/java-class-v1-game.html",
     "category": "מחלקות ועצמים",
-    "creationData": "נוצר בעזרת TBD"
-  },
-  {
-    "id": "matrix-robot",
-    "title": "רובוט המטריצה",
-    "description": "נווטו רובוט בתוך מערך דו-ממדי בעזרת אינדקסים וחשיבה אלגוריתמית.",
-    "thumbnail": "assets/thumbnails/matrix-robot.svg",
-    "url": "games/matrix-robot.html",
-    "category": "מערכים ומטריצות",
-    "creationData": "נוצר בעזרת TBD"
-  },
-  {
-    "id": "linked-list-interactive-game",
-    "title": "בית הספר הנעול",
-    "description": "תרגלו שרשרת חוליות חד-כיוונית, מצביע head ושדות next דרך חדרים נעולים.",
-    "thumbnail": "assets/thumbnails/linked-list-interactive-game.svg",
-    "url": "games/linked_list_interactive_game.html",
-    "category": "שרשרת חוליות",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי לביא בונימוביץ ויריב דגן"
   },
   {
     "id": "code-red-opening-year",
@@ -42,7 +24,7 @@
     "thumbnail": "assets/thumbnails/code-red-opening-year.svg",
     "url": "games/code-red-opening-year.html",
     "category": "פעילות פתיחת שנה",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי זיו יהלום"
   },
   {
     "id": "order-game",
@@ -51,7 +33,7 @@
     "thumbnail": "assets/thumbnails/order-game.svg",
     "url": "games/order-game.html",
     "category": "סיבוכיות אלגוריתמים",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי טלי גולדשטיין"
   },
   {
     "id": "train-dispatch",
@@ -60,7 +42,7 @@
     "thumbnail": "assets/thumbnails/train-dispatch.svg",
     "url": "games/train.html",
     "category": "מחסניות ותורים",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי ניר דיסקין"
   },
   {
     "id": "tree-traversal-defense",
@@ -69,7 +51,7 @@
     "thumbnail": "assets/thumbnails/tree-traversal-defense.svg",
     "url": "games/tree-traversal-defense.html",
     "category": "עצים בינאריים",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי שרון פרייליך וניר דיסקין"
   },
   {
     "id": "code-lab-good1",
@@ -78,6 +60,24 @@
     "thumbnail": "assets/thumbnails/code-lab-challenge.svg",
     "url": "games/good1.html",
     "category": "מחלקות ועצמים",
-    "creationData": "נוצר בעזרת TBD"
+    "creationData": "נוצר על ידי מרי גבע וזויה מניב"
+  },
+  {
+    "id": "matrix-robot",
+    "title": "רובוט המטריצה",
+    "description": "נווטו רובוט בתוך מערך דו-ממדי בעזרת אינדקסים וחשיבה אלגוריתמית.",
+    "thumbnail": "assets/thumbnails/matrix-robot.svg",
+    "url": "games/matrix-robot.html",
+    "category": "מערכים ומטריצות",
+    "creationData": "נוצר על ידי דפנה לוי רשתי"
+  },  
+  {
+    "id": "linked-list-interactive-game",
+    "title": "בית הספר הנעול",
+    "description": "תרגלו שרשרת חוליות חד-כיוונית, מצביע head ושדות next דרך חדרים נעולים.",
+    "thumbnail": "assets/thumbnails/linked-list-interactive-game.svg",
+    "url": "games/linked_list_interactive_game.html",
+    "category": "שרשרת חוליות",
+    "creationData": "נוצר על ידי גלי סולל קליין"
   }
 ]

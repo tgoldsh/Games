@@ -134,6 +134,7 @@ function createGameCard(game) {
         <div class="game-info">
           <p class="game-category">${game.category}</p>
           <h2 class="game-title">${game.title}</h2>
+          <p class="game-creationData">${game.creationData}</p> 
           <p class="game-description">${game.description}</p> 
         </div>
       </article>
