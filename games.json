@@ -5,7 +5,8 @@
     "description": "פתרו רמזים של סריקות עצים כדי להתקדם בחדר הבריחה.",
     "thumbnail": "assets/thumbnails/binary-tree-escape-room.svg",
     "url": "games/binary_tree_escape_room.html",
-    "category": "עצים בינאריים"
+    "category": "עצים בינאריים",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "java-class-v1",
@@ -13,7 +14,8 @@
     "description": "תרגול מחלקות, עצמים, הורשה, הכלה והרשאות גישה.",
     "thumbnail": "assets/thumbnails/java-class-quest.svg",
     "url": "games/java-class-v1-game.html",
-    "category": "מחלקות ועצמים"
+    "category": "מחלקות ועצמים",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "matrix-robot",
@@ -21,7 +23,8 @@
     "description": "נווטו רובוט בתוך מערך דו-ממדי בעזרת אינדקסים וחשיבה אלגוריתמית.",
     "thumbnail": "assets/thumbnails/matrix-robot.svg",
     "url": "games/matrix-robot.html",
-    "category": "מערכים ומטריצות"
+    "category": "מערכים ומטריצות",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "linked-list-interactive-game",
@@ -29,7 +32,8 @@
     "description": "תרגלו שרשרת חוליות חד-כיוונית, מצביע head ושדות next דרך חדרים נעולים.",
     "thumbnail": "assets/thumbnails/linked-list-interactive-game.svg",
     "url": "games/linked_list_interactive_game.html",
-    "category": "שרשרת חוליות"
+    "category": "שרשרת חוליות",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "code-red-opening-year",
@@ -37,7 +41,8 @@
     "description": "מצגת אינטראקטיבית להצגת תמונות הפעילות P1 עד P8 ברצף.",
     "thumbnail": "assets/thumbnails/code-red-opening-year.svg",
     "url": "games/code-red-opening-year.html",
-    "category": "פעילות פתיחת שנה"
+    "category": "פעילות פתיחת שנה",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "order-game",
@@ -45,7 +50,8 @@
     "description": "זהו את סדר הגודל של קטעי קוד עם לולאות, מערכים ופעולות עזר.",
     "thumbnail": "assets/thumbnails/order-game.svg",
     "url": "games/order-game.html",
-    "category": "סיבוכיות אלגוריתמים"
+    "category": "סיבוכיות אלגוריתמים",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "train-dispatch",
@@ -53,7 +59,8 @@
     "description": "תרגלו מחסנית ותור דרך ניתוב קרונות לפי LIFO ו-FIFO.",
     "thumbnail": "assets/thumbnails/train-dispatch.svg",
     "url": "games/train.html",
-    "category": "מחסניות ותורים"
+    "category": "מחסניות ותורים",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "tree-traversal-defense",
@@ -61,7 +68,8 @@
     "description": "בחרו סריקות מתאימות של עץ בינארי בזמן הנכון.",
     "thumbnail": "assets/thumbnails/tree-traversal-defense.svg",
     "url": "games/tree-traversal-defense.html",
-    "category": "עצים בינאריים"
+    "category": "עצים בינאריים",
+    "creationData": "נוצר בעזרת TBD"
   },
   {
     "id": "code-lab-good1",
@@ -69,6 +77,7 @@
     "description": "בנו מבנה מחלקות נכון בעזרת תכונות, יחסי הורשה והכלה.",
     "thumbnail": "assets/thumbnails/code-lab-challenge.svg",
     "url": "games/good1.html",
-    "category": "מחלקות ועצמים"
+    "category": "מחלקות ועצמים",
+    "creationData": "נוצר בעזרת TBD"
   }
 ]
