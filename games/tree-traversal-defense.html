@@ -1,0 +1,2300 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>סורק העצים: הגנת מגדלים | Tree Traversal Defense</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800&family=Rubik:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg-dark: #070314;
+            --bg-card: rgba(15, 8, 32, 0.7);
+            --bg-card-hover: rgba(26, 15, 54, 0.85);
+            --border-color: rgba(168, 85, 247, 0.2);
+            --border-glow: rgba(168, 85, 247, 0.4);
+            
+            --primary: #a855f7;       /* Neon Purple */
+            --secondary: #06b6d4;     /* Neon Cyan */
+            --success: #10b981;       /* Neon Green */
+            --danger: #f43f5e;        /* Neon Red */
+            --warning: #f59e0b;       /* Neon Orange */
+            --ice: #38bdf8;           /* Frozen Blue */
+            
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            
+            --glow-primary: 0 0 15px rgba(168, 85, 247, 0.5);
+            --glow-secondary: 0 0 15px rgba(6, 182, 212, 0.5);
+            --glow-success: 0 0 15px rgba(16, 185, 129, 0.5);
+            --glow-danger: 0 0 15px rgba(244, 63, 94, 0.5);
+            --glow-ice: 0 0 15px rgba(56, 189, 248, 0.6);
+            
+            --font-primary: 'Cairo', 'Rubik', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            font-family: var(--font-primary);
+            direction: rtl;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Header */
+        header {
+            background: rgba(10, 5, 22, 0.85);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo h1 span {
+            font-size: 0.9rem;
+            background: var(--secondary);
+            color: var(--bg-dark);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Layout container */
+        .app-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            gap: 20px;
+            padding: 20px;
+            flex-grow: 1;
+            height: calc(100vh - 65px);
+            overflow: hidden;
+        }
+
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 280px 1fr;
+                height: auto;
+                overflow: visible;
+            }
+            
+            .educational-sidebar {
+                grid-column: span 2;
+            }
+        }
+
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            .educational-sidebar, .stats-sidebar {
+                grid-column: span 1;
+            }
+        }
+
+        /* Sidebars general styling */
+        aside {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(168, 85, 247, 0.4);
+            box-shadow: 0 8px 32px rgba(168, 85, 247, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+        }
+
+        .panel-title i {
+            color: var(--secondary);
+        }
+
+        /* Stats Sidebar elements */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--secondary);
+            text-shadow: var(--glow-secondary);
+        }
+
+        .stat-value.score {
+            color: var(--primary);
+            text-shadow: var(--glow-primary);
+        }
+
+        .stat-value.lives {
+            color: var(--danger);
+            text-shadow: var(--glow-danger);
+        }
+
+        /* Game mode and seed */
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .btn-tab {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: var(--font-primary);
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tab.active {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+        }
+
+        .seed-input-container {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .seed-input {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-primary);
+            padding: 6px 10px;
+            font-family: var(--font-primary);
+            font-size: 0.85rem;
+            outline: none;
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 8px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Main Area */
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: 100%;
+        }
+
+        .canvas-container {
+            position: relative;
+            flex-grow: 1;
+            background: radial-gradient(circle at center, #130a2a 0%, #06020c 100%);
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8), 0 0 20px rgba(168, 85, 247, 0.15);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .canvas-container.screen-shake {
+            animation: shake 0.3s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        canvas {
+            display: block;
+            cursor: crosshair;
+        }
+
+        /* Bottom Game Controls */
+        .game-controls-bar glass-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(6, 182, 212, 0.15));
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--font-primary);
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+            transform: translateY(-1px);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: var(--bg-dark);
+            border: none;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
+        }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: rgba(244, 63, 94, 0.4);
+            color: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger);
+            color: #fff;
+            box-shadow: var(--glow-danger);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-icon {
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+        }
+
+        /* Current Traversal Bar */
+        .sequence-bar-container {
+            background: rgba(10, 5, 22, 0.9);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sequence-label {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--secondary);
+            min-width: 100px;
+        }
+
+        .sequence-nodes {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 0;
+            flex-grow: 1;
+        }
+
+        .seq-node {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .seq-node.completed {
+            background: var(--success);
+            color: var(--bg-dark);
+            border-color: var(--success);
+            box-shadow: var(--glow-success);
+        }
+
+        .seq-node.active-target {
+            background: var(--primary);
+            color: var(--bg-dark);
+            border-color: var(--primary);
+            box-shadow: var(--glow-primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Educational Sidebar */
+        .educational-sidebar {
+            gap: 15px;
+        }
+
+        .traversal-info-panel {
+            flex-grow: 1;
+        }
+
+        .traversal-description {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 12px;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #a7f3d0;
+            margin-bottom: 12px;
+            direction: ltr;
+            text-align: left;
+            white-space: pre-wrap;
+        }
+
+        .steps-list {
+            margin-top: 10px;
+            padding-right: 15px;
+        }
+
+        .steps-list li {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            list-style-type: decimal;
+        }
+
+        .steps-list li strong {
+            color: var(--text-primary);
+        }
+
+        .node-count-selector {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .node-count-slider {
+            flex: 1;
+            margin-right: 10px;
+            accent-color: var(--primary);
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #0f0822;
+            border: 2px solid var(--primary);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 480px;
+            padding: 25px;
+            box-shadow: 0 0 30px rgba(168, 85, 247, 0.3);
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 15px;
+        }
+
+        .modal-subtitle {
+            font-size: 1rem;
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .modal-body {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .modal-stats {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .modal-stat-card {
+            text-align: center;
+        }
+
+        .modal-stat-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--secondary);
+        }
+
+        .modal-stat-lbl {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 200;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: rgba(15, 8, 34, 0.95);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--secondary);
+            border-radius: 6px;
+            padding: 12px 18px;
+            color: var(--text-primary);
+            font-family: var(--font-primary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            min-width: 250px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(120%);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            pointer-events: auto;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.toast-success {
+            border-left-color: var(--success);
+        }
+
+        .toast.toast-danger {
+            border-left-color: var(--danger);
+        }
+
+        .toast.toast-warning {
+            border-left-color: var(--warning);
+        }
+
+        /* Animations */
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0.7); }
+            70% { box-shadow: 0 0 0 8px rgba(168, 85, 247, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(168, 85, 247, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header bar -->
+    <header>
+        <div class="logo">
+            <h1>סורק העצים <span>הגנת מגדלים</span></h1>
+        </div>
+        <div class="header-controls">
+            <button id="btn-tutorial" class="btn btn-sm">📖 הוראות משחק</button>
+            <button id="btn-sound" class="btn btn-sm btn-icon" title="השתק/הפעל מוזיקה וסאונד">
+                <svg id="sound-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--secondary);">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Left Sidebar: Stats, Mode -->
+        <aside class="stats-sidebar">
+            
+            <!-- Statistics Card -->
+            <div class="glass-panel">
+                <div class="panel-title">📊 נתוני שלב</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">ניקוד</div>
+                        <div id="ui-score" class="stat-value score">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">חיים</div>
+                        <div id="ui-lives" class="stat-value lives">10</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">גל</div>
+                        <div id="ui-wave" class="stat-value">1</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">זמן (שנ')</div>
+                        <div id="ui-time" class="stat-value">0</div>
+                    </div>
+                </div>
+                <div class="node-count-selector" style="margin-top: 15px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 10px;">
+                    <span class="stat-label">טעויות:</span>
+                    <span id="ui-errors" style="color: var(--danger); font-weight: bold; font-size: 1.1rem; text-shadow: var(--glow-danger);">0</span>
+                </div>
+            </div>
+
+            <!-- Mode Selector Panel -->
+            <div class="glass-panel">
+                <div class="panel-title">⚙️ מצב משחק</div>
+                <div class="mode-selector">
+                    <button id="btn-mode-practice" class="btn-tab active">אימון (עם רמזים)</button>
+                    <button id="btn-mode-challenge" class="btn-tab">תחרות כיתתית</button>
+                </div>
+                <div id="seed-panel" style="display: none; margin-top: 10px;">
+                    <label class="stat-label" style="display:block;">קוד שלב (מבטיח עץ זהה לכולם):</label>
+                    <div class="seed-input-container">
+                        <input type="text" id="input-seed" class="seed-input" value="עץ_כיתה_1" maxlength="15">
+                        <button id="btn-apply-seed" class="btn btn-sm btn-primary">החל</button>
+                    </div>
+                </div>
+            </div>
+            
+        </aside>
+
+        <!-- Center: Game Play Screen -->
+        <main class="game-area">
+            
+            <!-- Target Sequence Visualizer -->
+            <div class="sequence-bar-container">
+                <div class="sequence-label">סדר סריקה נדרש:</div>
+                <div id="sequence-nodes" class="sequence-nodes">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- The Canvas Element -->
+            <div class="canvas-container">
+                <canvas id="game-canvas"></canvas>
+            </div>
+
+            <!-- Controls bar -->
+            <div class="game-controls-bar glass-panel">
+                <button id="btn-start-wave" class="btn btn-primary">🚀 שגר גל אויבים</button>
+                <button id="btn-restart" class="btn btn-danger">🔄 אפס משחק</button>
+            </div>
+
+        </main>
+
+        <!-- Right Sidebar: Educational Tutorial -->
+        <aside class="educational-sidebar">
+            
+            <!-- Tree Traversal Guide Card -->
+            <div class="glass-panel traversal-info-panel">
+                <div class="panel-title">📖 מדריך סריקות</div>
+                
+                <select id="traversal-select" class="seed-input" style="width: 100%; margin-bottom: 12px; font-weight: 700; font-size: 0.95rem; border-color: var(--primary);">
+                    <option value="inorder">סריקה בסדר תוכי (In-Order)</option>
+                    <option value="preorder">סריקה בסדר קדם (Pre-Order)</option>
+                    <option value="postorder">סריקה בסדר לתר (Post-Order)</option>
+                    <option value="levelorder">סריקה לפי רמות (Level-Order)</option>
+                </select>
+
+                <div id="traversal-desc" class="traversal-description">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <div class="panel-title" style="font-size: 0.95rem; margin-top: 15px;">סדר פעולות קוד:</div>
+                <div id="traversal-code" class="code-block">
+                    <!-- Injected dynamically -->
+                </div>
+
+                <ol id="traversal-steps" class="steps-list">
+                    <!-- Injected dynamically -->
+                </ol>
+            </div>
+
+            <!-- Tree Settings Panel -->
+            <div class="glass-panel">
+                <div class="panel-title">🌳 גודל העץ</div>
+                <div class="node-count-selector">
+                    <span class="stat-label">מספר מגדלים (צמתים):</span>
+                    <span id="node-count-val" style="color: var(--secondary); font-weight: bold;">7</span>
+                </div>
+                <div style="display:flex; align-items:center; margin-top:8px;">
+                    <input type="range" id="slider-node-count" class="node-count-slider" min="5" max="11" step="2" value="7">
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- Modals -->
+    
+    <!-- 1. First Welcome & Tutorial Modal -->
+    <div id="modal-welcome" class="modal-overlay active">
+        <div class="modal-content">
+            <h2 class="modal-title" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">סורק העצים: הגנת מגדלים</h2>
+            <h3 class="modal-subtitle">ברוכים הבאים למפקדת הסייבר של העצים!</h3>
+            <div class="modal-body" style="text-align: right;">
+                <p>האויבים זוחלים לאורך ענפי <strong>העץ הבינארי</strong> מלמעלה (מהשורש) למטה (לכיוון העלים).</p>
+                <p style="margin-top: 10px;">כדי להפעיל את מגדלי השמירה ולירות לייזרים חזקים שישמידו אותם, עליכם <strong>לטעון את המגדלים בסדר הסריקה הנכון</strong>.</p>
+                <p style="margin-top: 10px;"><strong>איך משחקים?</strong></p>
+                <ul style="padding-right: 20px; margin-top: 5px;">
+                    <li>קיראו את הסבר הסריקה בסרגל הימני (In-Order, Pre-Order וכו').</li>
+                    <li>לחצו על עיגולי המגדלים במסך לפי הסדר המדויק.</li>
+                    <li>לחיצה נכונה יורה לייזר ומנקה אויבים באותו מגזר.</li>
+                    <li>טעות בסדר מקפיאה את המגדל ל-3 שניות!</li>
+                </ul>
+            </div>
+            <button id="btn-close-welcome" class="btn btn-primary" style="width: 100%;">הבנתי, בואו נתחיל! 🎮</button>
+        </div>
+    </div>
+
+    <!-- 2. Win Wave Modal -->
+    <div id="modal-win" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="modal-title" style="color: var(--success);">🎉 הגל נוקה בהצלחה!</h2>
+            <h3 class="modal-subtitle">כל המגדלים נטענו והסריקה הושלמה.</h3>
+            
+            <div class="modal-stats">
+                <div class="modal-stat-card">
+                    <div id="modal-win-wave-score" class="modal-stat-val">500</div>
+                    <div class="modal-stat-lbl">ניקוד גל</div>
+                </div>
+                <div class="modal-stat-card">
+                    <div id="modal-win-time" class="modal-stat-val">42</div>
+                    <div class="modal-stat-lbl">זמן (שנ')</div>
+                </div>
+                <div class="modal-stat-card">
+                    <div id="modal-win-errors" class="modal-stat-val">0</div>
+                    <div class="modal-stat-lbl">טעויות</div>
+                </div>
+            </div>
+            
+            <p class="modal-body">
+                הניקוד הכולל שלך הוא כעת: <strong id="modal-win-score" style="color: var(--primary); font-size: 1.2rem;">0</strong> נקודות.
+            </p>
+            
+            <div class="modal-buttons">
+                <button id="btn-next-wave" class="btn btn-primary">המשך לגל הבא ➔</button>
+                <button id="btn-win-close" class="btn">סגור</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Game Over Modal -->
+    <div id="modal-gameover" class="modal-overlay">
+        <div class="modal-content" style="border-color: var(--danger); box-shadow: 0 0 30px rgba(244, 63, 94, 0.3);">
+            <h2 class="modal-title" style="color: var(--danger);">🚨 המשחק הסתיים</h2>
+            <h3 class="modal-subtitle">האויבים פרצו את ההגנות של העץ!</h3>
+            
+            <p class="modal-body">
+                הצלחת להחזיק מעמד עד גל <strong id="modal-go-wave" style="color: var(--secondary);">1</strong>.
+                <br><br>
+                הניקוד הסופי שלך הוא: <strong id="modal-go-score" style="color: var(--primary); font-size: 1.4rem;">0</strong> נקודות.
+                <br><br>
+                <span style="color: var(--text-secondary); font-size: 0.95rem;">דווח למורה על הניקוד שלך!</span>
+            </p>
+            
+            <div class="modal-buttons">
+                <button id="btn-go-cancel" class="btn btn-primary" style="width: 100%;">שחק שוב 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Game Scripts -->
+    <script>
+        /**
+         * ==========================================
+         * 1. tree.js - Binary Tree Algorithms
+         * ==========================================
+         */
+        function createRandom(seedString) {
+            let seed = 0;
+            for (let i = 0; i < seedString.length; i++) {
+                seed = (seed * 31 + seedString.charCodeAt(i)) & 0xFFFFFFFF;
+            }
+            return function() {
+                let t = seed += 0x6D2B79F5;
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        class TreeNode {
+            constructor(id, label) {
+                this.id = id;
+                this.label = label;
+                this.left = null;
+                this.right = null;
+                this.x = 0;
+                this.y = 0;
+                this.depth = 0;
+                this.parent = null;
+            }
+        }
+
+        class BinaryTree {
+            constructor() {
+                this.root = null;
+                this.nodes = [];
+            }
+
+            generate(nodeCount, seed) {
+                const rand = createRandom(seed);
+                this.root = null;
+                this.nodes = [];
+
+                const labels = [];
+                for (let i = 0; i < nodeCount; i++) {
+                    labels.push(String.fromCharCode(65 + i));
+                }
+                
+                for (let i = labels.length - 1; i > 0; i--) {
+                    const j = Math.floor(rand() * (i + 1));
+                    const temp = labels[i];
+                    labels[i] = labels[j];
+                    labels[j] = temp;
+                }
+
+                this.root = new TreeNode(0, labels[0]);
+                this.root.depth = 0;
+                this.nodes.push(this.root);
+
+                const openSlots = [
+                    { parent: this.root, side: 'left' },
+                    { parent: this.root, side: 'right' }
+                ];
+
+                for (let i = 1; i < nodeCount; i++) {
+                    openSlots.sort((a, b) => {
+                        if (a.parent.depth !== b.parent.depth) {
+                            return a.parent.depth - b.parent.depth;
+                        }
+                        return rand() - 0.5;
+                    });
+
+                    const slotIndex = (rand() < 0.8 || openSlots.length === 1) ? 0 : 1;
+                    const slot = openSlots.splice(slotIndex, 1)[0];
+
+                    const newNode = new TreeNode(i, labels[i]);
+                    newNode.depth = slot.parent.depth + 1;
+                    newNode.parent = slot.parent;
+
+                    if (slot.side === 'left') {
+                        slot.parent.left = newNode;
+                    } else {
+                        slot.parent.right = newNode;
+                    }
+
+                    this.nodes.push(newNode);
+                    openSlots.push({ parent: newNode, side: 'left' });
+                    openSlots.push({ parent: newNode, side: 'right' });
+                }
+
+                return this;
+            }
+
+            calculateLayout(width, height) {
+                if (!this.root) return;
+                const maxDepth = this.getMaxDepth(this.root);
+                const ySpacing = (height - 120) / Math.max(1, maxDepth);
+                const topY = 60;
+
+                const layoutNode = (node, x, xRange, depth) => {
+                    if (!node) return;
+                    node.x = x;
+                    node.y = topY + depth * ySpacing;
+                    node.depth = depth;
+
+                    const nextRange = xRange / 2;
+                    if (node.left) layoutNode(node.left, x - nextRange, nextRange, depth + 1);
+                    if (node.right) layoutNode(node.right, x + nextRange, nextRange, depth + 1);
+                };
+
+                layoutNode(this.root, width / 2, width / 4, 0);
+            }
+
+            getMaxDepth(node) {
+                if (!node) return -1;
+                return 1 + Math.max(this.getMaxDepth(node.left), this.getMaxDepth(node.right));
+            }
+
+            getPreOrder() {
+                const result = [];
+                const traverse = (node) => {
+                    if (!node) return;
+                    result.push(node);
+                    traverse(node.left);
+                    traverse(node.right);
+                };
+                traverse(this.root);
+                return result;
+            }
+
+            getInOrder() {
+                const result = [];
+                const traverse = (node) => {
+                    if (!node) return;
+                    traverse(node.left);
+                    result.push(node);
+                    traverse(node.right);
+                };
+                traverse(this.root);
+                return result;
+            }
+
+            getPostOrder() {
+                const result = [];
+                const traverse = (node) => {
+                    if (!node) return;
+                    traverse(node.left);
+                    traverse(node.right);
+                    result.push(node);
+                };
+                traverse(this.root);
+                return result;
+            }
+
+            getLevelOrder() {
+                const result = [];
+                if (!this.root) return result;
+                const queue = [this.root];
+                while (queue.length > 0) {
+                    const current = queue.shift();
+                    result.push(current);
+                    if (current.left) queue.push(current.left);
+                    if (current.right) queue.push(current.right);
+                }
+                return result;
+            }
+        }
+
+        /**
+         * ==========================================
+         * 2. audio.js - Synthesizer Sound Engine
+         * ==========================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.musicPlaying = false;
+                this.musicInterval = null;
+                this.masterVolume = null;
+            }
+
+            init() {
+                if (this.ctx) return;
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterVolume = this.ctx.createGain();
+                    this.masterVolume.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                    this.masterVolume.connect(this.ctx.destination);
+                } catch (e) {
+                    console.error("Web Audio API not supported in this browser", e);
+                }
+            }
+
+            resumeContext() {
+                this.init();
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setMuted(muted) {
+                this.muted = muted;
+                if (this.masterVolume) {
+                    this.masterVolume.gain.setValueAtTime(muted ? 0 : 0.3, this.ctx ? this.ctx.currentTime : 0);
+                }
+            }
+
+            playLaser() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.connect(gain);
+                gain.connect(this.masterVolume);
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(880, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(110, this.ctx.currentTime + 0.25);
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(2000, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(400, this.ctx.currentTime + 0.25);
+                osc.disconnect(gain);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.gain.setValueAtTime(0.5, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.25);
+            }
+
+            playFreeze() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc1.type = 'sawtooth';
+                osc2.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(120, this.ctx.currentTime);
+                osc2.frequency.setValueAtTime(123, this.ctx.currentTime);
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.8, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+                osc1.start();
+                osc2.start();
+                osc1.stop(this.ctx.currentTime + 0.4);
+                osc2.stop(this.ctx.currentTime + 0.4);
+            }
+
+            playExplosion() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                const filter = this.ctx.createBiquadFilter();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(20, this.ctx.currentTime + 0.35);
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(300, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(50, this.ctx.currentTime + 0.35);
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.8, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.35);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.35);
+            }
+
+            playHit() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime + 0.05);
+                osc.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.08);
+            }
+
+            playLoseLife() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(330, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(110, this.ctx.currentTime + 0.5);
+                osc.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.5, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.5);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.5);
+            }
+
+            playSuccessNode() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(1046.50, this.ctx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            }
+
+            playWinArpeggio() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                const notes = [261.63, 329.63, 392.00, 493.88, 523.25];
+                const now = this.ctx.currentTime;
+                notes.forEach((freq, index) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, now + index * 0.1);
+                    osc.connect(gain);
+                    gain.connect(this.masterVolume);
+                    gain.gain.setValueAtTime(0.3, now + index * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.4);
+                    osc.start(now + index * 0.1);
+                    osc.stop(now + index * 0.1 + 0.4);
+                });
+            }
+
+            startBackgroundMusic() {
+                if (this.musicPlaying) return;
+                this.resumeContext();
+                this.musicPlaying = true;
+                const chords = [
+                    [130.81, 164.81, 196.00, 246.94], // C maj7
+                    [110.00, 130.81, 164.81, 220.00], // A min7
+                    [87.31, 130.81, 174.61, 220.00],  // F maj7
+                    [98.00, 146.83, 196.00, 246.94]   // G7
+                ];
+                let chordIndex = 0;
+                let step = 0;
+                const playMusicStep = () => {
+                    if (!this.musicPlaying || this.muted || !this.ctx) return;
+                    const now = this.ctx.currentTime;
+                    if (step % 8 === 0) {
+                        chordIndex = (chordIndex + 1) % chords.length;
+                        chords[chordIndex].forEach(freq => {
+                            const osc = this.ctx.createOscillator();
+                            const gain = this.ctx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, now);
+                            osc.connect(gain);
+                            gain.connect(this.masterVolume);
+                            gain.gain.setValueAtTime(0, now);
+                            gain.gain.linearRampToValueAtTime(0.12, now + 1.0);
+                            gain.gain.linearRampToValueAtTime(0.0, now + 3.8);
+                            osc.start(now);
+                            osc.stop(now + 4.0);
+                        });
+                    }
+                    if (step % 2 === 0 && Math.random() < 0.7) {
+                        const chordFreqs = chords[chordIndex];
+                        const baseFreq = chordFreqs[Math.floor(Math.random() * chordFreqs.length)];
+                        const freq = baseFreq * 2;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        const delay = Math.random() * 0.1;
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + delay);
+                        osc.connect(gain);
+                        gain.connect(this.masterVolume);
+                        gain.gain.setValueAtTime(0, now + delay);
+                        gain.gain.linearRampToValueAtTime(0.08, now + delay + 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.8);
+                        osc.start(now + delay);
+                        osc.stop(now + delay + 0.9);
+                    }
+                    step++;
+                };
+                this.musicInterval = setInterval(playMusicStep, 500);
+            }
+
+            stopBackgroundMusic() {
+                this.musicPlaying = false;
+                if (this.musicInterval) {
+                    clearInterval(this.musicInterval);
+                    this.musicInterval = null;
+                }
+            }
+        }
+        const audioManager = new SoundEngine();
+
+        /**
+         * ==========================================
+         * 3. leaderboard.js - Scoring logic
+         * ==========================================
+         */
+        class ClassroomLeaderboard {
+            calculateScore(nodeCount, timeSeconds, errors) {
+                const baseScore = nodeCount * 100;
+                const timeBonus = Math.max(0, 500 - timeSeconds * 5);
+                const errorPenalty = errors * 80;
+                return Math.max(50, Math.round(baseScore + timeBonus - errorPenalty));
+            }
+            stopClassroomSimulation() {} // Stub
+        }
+        const leaderboardManager = new ClassroomLeaderboard();
+
+        /**
+         * ==========================================
+         * 4. game.js - Canvas Game Engine
+         * ==========================================
+         */
+        class GameEngine {
+            constructor() {
+                this.canvas = document.getElementById('game-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                
+                this.nodeCount = 7;
+                this.seed = "עץ_כיתה_1";
+                this.gameMode = 'practice';
+                this.traversalType = 'inorder';
+                
+                this.score = 0;
+                this.lives = 10;
+                this.maxLives = 10;
+                this.wave = 1;
+                this.errorsCount = 0;
+                this.gameActive = false;
+                this.waveInProgress = false;
+                
+                this.startTime = 0;
+                this.elapsedTime = 0;
+                this.timerInterval = null;
+                
+                this.nodeRadius = 24;
+                this.laserDuration = 400;
+                
+                this.tree = new BinaryTree();
+                this.enemies = [];
+                this.lasers = [];
+                this.particles = [];
+                this.floatingTexts = [];
+                this.paths = [];
+                
+                this.traversalSequence = [];
+                this.currentSeqIndex = 0;
+                this.frozenNodes = new Map();
+                this.clickedNodes = new Set();
+                
+                this.enemySpawnQueue = 0;
+                this.enemySpawnTimer = 0;
+                this.enemySpawnDelay = 2200;
+                this.enemySpeed = 1.0;
+                this.enemyMaxHp = 80;
+                
+                this.screenShakeTime = 0;
+                this.screenShakeIntensity = 0;
+                
+                this.init();
+            }
+
+            init() {
+                this.resizeCanvas();
+                window.addEventListener('resize', () => this.resizeCanvas());
+                this.canvas.addEventListener('click', (e) => this.handleCanvasClick(e));
+                this.resetGame();
+            }
+
+            resizeCanvas() {
+                const container = this.canvas.parentElement;
+                const rect = container.getBoundingClientRect();
+                const dpr = window.devicePixelRatio || 1;
+                this.canvas.width = rect.width * dpr;
+                this.canvas.height = rect.height * dpr;
+                this.canvas.style.width = `${rect.width}px`;
+                this.canvas.style.height = `${rect.height}px`;
+                this.ctx.scale(dpr, dpr);
+                if (this.tree && this.tree.root) {
+                    this.tree.calculateLayout(rect.width, rect.height);
+                }
+            }
+
+            resetGame() {
+                this.score = 0;
+                this.lives = this.maxLives;
+                this.wave = 1;
+                this.errorsCount = 0;
+                this.elapsedTime = 0;
+                this.gameActive = false;
+                this.waveInProgress = false;
+                
+                this.enemies = [];
+                this.lasers = [];
+                this.particles = [];
+                this.floatingTexts = [];
+                this.paths = [];
+                this.traversalSequence = [];
+                this.currentSeqIndex = 0;
+                this.frozenNodes.clear();
+                this.clickedNodes.clear();
+                
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                this.updateUi();
+                this.generateNewTree();
+            }
+
+            getTraversalFromSeed(seed) {
+                const s = seed.toLowerCase().trim();
+                if (s.startsWith('תוכי_') || s.startsWith('in_')) return 'inorder';
+                if (s.startsWith('קדם_') || s.startsWith('pre_')) return 'preorder';
+                if (s.startsWith('לתר_') || s.startsWith('post_')) return 'postorder';
+                if (s.startsWith('רמות_') || s.startsWith('level_')) return 'levelorder';
+                
+                let hash = 0;
+                for (let i = 0; i < seed.length; i++) {
+                    hash = (hash * 31 + seed.charCodeAt(i)) & 0xFFFFFFFF;
+                }
+                const index = Math.abs(hash) % 4;
+                const types = ['inorder', 'preorder', 'postorder', 'levelorder'];
+                return types[index];
+            }
+
+            generateNewTree() {
+                const rect = this.canvas.getBoundingClientRect();
+                
+                if (this.gameMode === 'challenge') {
+                    this.nodeCount = Math.min(11, 7 + (this.wave - 1) * 2);
+                    const slider = document.getElementById('slider-node-count');
+                    const label = document.getElementById('node-count-val');
+                    if (slider && label) {
+                        slider.value = this.nodeCount;
+                        label.textContent = this.nodeCount + " (קבוע לתחרות)";
+                    }
+                    this.traversalType = this.getTraversalFromSeed(this.seed);
+                    const traversalSelect = document.getElementById('traversal-select');
+                    if (traversalSelect) {
+                        traversalSelect.value = this.traversalType;
+                        traversalSelect.disabled = true;
+                        if (typeof updateEducationalText === 'function') {
+                            updateEducationalText(this.traversalType);
+                        }
+                    }
+                }
+                
+                this.tree.generate(this.nodeCount, this.seed + "_גל_" + this.wave);
+                this.tree.calculateLayout(rect.width || 800, rect.height || 500);
+                
+                this.paths = [];
+                this.findRootToLeafPaths(this.tree.root, []);
+                this.solveTraversal();
+                this.currentSeqIndex = 0;
+                this.clickedNodes.clear();
+                this.frozenNodes.clear();
+                
+                this.updateSequenceBar();
+            }
+
+            findRootToLeafPaths(node, currentPath) {
+                if (!node) return;
+                const newPath = [...currentPath, node];
+                if (!node.left && !node.right) {
+                    this.paths.push(newPath);
+                    return;
+                }
+                if (node.left) this.findRootToLeafPaths(node.left, newPath);
+                if (node.right) this.findRootToLeafPaths(node.right, newPath);
+            }
+
+            solveTraversal() {
+                switch (this.traversalType) {
+                    case 'preorder':
+                        this.traversalSequence = this.tree.getPreOrder();
+                        break;
+                    case 'postorder':
+                        this.traversalSequence = this.tree.getPostOrder();
+                        break;
+                    case 'levelorder':
+                        this.traversalSequence = this.tree.getLevelOrder();
+                        break;
+                    case 'inorder':
+                    default:
+                        this.traversalSequence = this.tree.getInOrder();
+                        break;
+                }
+            }
+
+            startWave() {
+                if (this.waveInProgress) return;
+                
+                audioManager.resumeContext();
+                audioManager.startBackgroundMusic();
+                
+                this.waveInProgress = true;
+                this.gameActive = true;
+                this.currentSeqIndex = 0;
+                this.clickedNodes.clear();
+                this.frozenNodes.clear();
+                
+                this.enemies = [];
+                this.lasers = [];
+                this.particles = [];
+                this.floatingTexts = [];
+                
+                this.enemySpawnQueue = 6 + this.wave * 2;
+                this.enemySpeed = 0.8 + (this.wave * 0.12);
+                this.enemyMaxHp = 60 + (this.wave * 15);
+                this.enemySpawnDelay = Math.max(1000, 2400 - this.wave * 150);
+                this.enemySpawnTimer = 0;
+                
+                this.startTime = Date.now();
+                if (this.timerInterval) clearInterval(this.timerInterval);
+                this.timerInterval = setInterval(() => {
+                    if (this.waveInProgress && !document.hidden) {
+                        this.elapsedTime = Math.floor((Date.now() - this.startTime) / 1000);
+                        this.updateUi();
+                    }
+                }, 1000);
+                
+                this.updateUi();
+                this.updateSequenceBar();
+                this.showToast(`גל ${this.wave} החל! הגן על העץ!`, 'success');
+            }
+
+            stopWave(success) {
+                this.waveInProgress = false;
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                    this.timerInterval = null;
+                }
+                
+                if (success) {
+                    audioManager.playWinArpeggio();
+                    const waveScore = leaderboardManager.calculateScore(this.nodeCount, this.elapsedTime, this.errorsCount);
+                    this.score += waveScore;
+                    this.updateUi();
+                    setTimeout(() => this.showWinModal(waveScore), 800);
+                } else {
+                    audioManager.playLoseLife();
+                    setTimeout(() => this.showGameOverModal(), 800);
+                }
+            }
+
+            handleCanvasClick(e) {
+                if (!this.waveInProgress) return;
+                const rect = this.canvas.getBoundingClientRect();
+                const clickX = e.clientX - rect.left;
+                const clickY = e.clientY - rect.top;
+                
+                let clickedNode = null;
+                for (const node of this.tree.nodes) {
+                    const dist = Math.hypot(clickX - node.x, clickY - node.y);
+                    if (dist <= this.nodeRadius + 8) {
+                        clickedNode = node;
+                        break;
+                    }
+                }
+                
+                if (!clickedNode) return;
+                
+                if (this.frozenNodes.has(clickedNode.id)) {
+                    const timeLeft = Math.max(0, (this.frozenNodes.get(clickedNode.id) - Date.now()) / 1000);
+                    this.showToast(`מגדל קפוא! עוד ${timeLeft.toFixed(1)} שניות`, 'danger');
+                    return;
+                }
+                if (this.clickedNodes.has(clickedNode.id)) return;
+                
+                const targetNode = this.traversalSequence[this.currentSeqIndex];
+                if (clickedNode.id === targetNode.id) {
+                    this.clickedNodes.add(clickedNode.id);
+                    this.currentSeqIndex++;
+                    audioManager.playSuccessNode();
+                    this.spawnLaser(clickedNode);
+                    this.spawnFloatingText(`+${50 * this.wave}`, clickedNode.x, clickedNode.y - 30, '#10b981');
+                    this.score += 50 * this.wave;
+                    this.updateUi();
+                    this.updateSequenceBar();
+                    if (this.currentSeqIndex >= this.traversalSequence.length) {
+                        this.stopWave(true);
+                    }
+                } else {
+                    this.errorsCount++;
+                    audioManager.playFreeze();
+                    this.triggerScreenShake(8, 300);
+                    const freezeDuration = 3000;
+                    this.frozenNodes.set(clickedNode.id, Date.now() + freezeDuration);
+                    this.spawnFloatingText("קפיאה!", clickedNode.x, clickedNode.y - 30, '#38bdf8');
+                    this.updateUi();
+                }
+            }
+
+            spawnLaser(node) {
+                audioManager.playLaser();
+                const targets = [];
+                if (node.parent) targets.push(node.parent);
+                if (node.left) targets.push(node.left);
+                if (node.right) targets.push(node.right);
+                
+                targets.forEach(target => {
+                    this.lasers.push({
+                        x1: node.x, y1: node.y,
+                        x2: target.x, y2: target.y,
+                        startTime: Date.now(),
+                        duration: this.laserDuration
+                    });
+                    for (let i = 0; i < 15; i++) {
+                        const ratio = Math.random();
+                        const px = node.x + (target.x - node.x) * ratio;
+                        const py = node.y + (target.y - node.y) * ratio;
+                        this.particles.push(new Particle(
+                            px, py,
+                            (Math.random() - 0.5) * 3,
+                            (Math.random() - 0.5) * 3,
+                            '#06b6d4',
+                            Math.random() * 2 + 1,
+                            600
+                        ));
+                    }
+                    this.dealBranchDamage(node, target);
+                });
+            }
+
+            dealBranchDamage(nodeA, nodeB) {
+                const damage = 120;
+                this.enemies.forEach(enemy => {
+                    const dist = this.pointToSegmentDistance(
+                        enemy.x, enemy.y,
+                        nodeA.x, nodeA.y,
+                        nodeB.x, nodeB.y
+                    );
+                    if (dist < 20) {
+                        enemy.hp -= damage;
+                        audioManager.playHit();
+                        for (let i = 0; i < 6; i++) {
+                            this.particles.push(new Particle(
+                                enemy.x, enemy.y,
+                                (Math.random() - 0.5) * 4,
+                                (Math.random() - 0.5) * 4,
+                                '#f43f5e',
+                                Math.random() * 3 + 1,
+                                400
+                            ));
+                        }
+                        this.spawnFloatingText(`-${damage}`, enemy.x, enemy.y - 15, '#f43f5e');
+                    }
+                });
+            }
+
+            pointToSegmentDistance(px, py, x1, y1, x2, y2) {
+                const l2 = Math.hypot(x2 - x1, y2 - y1) ** 2;
+                if (l2 === 0) return Math.hypot(px - x1, py - y1);
+                let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+                t = Math.max(0, Math.min(1, t));
+                return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+            }
+
+            spawnFloatingText(text, x, y, color) {
+                this.floatingTexts.push({
+                    text, x, y, color,
+                    alpha: 1.0, vy: -1.0, life: 800,
+                    startTime: Date.now()
+                });
+            }
+
+            triggerScreenShake(intensity, duration) {
+                this.screenShakeIntensity = intensity;
+                this.screenShakeTime = duration;
+            }
+
+            spawnEnemy() {
+                if (this.paths.length === 0) return;
+                const pathIndex = Math.floor(Math.random() * this.paths.length);
+                const path = this.paths[pathIndex];
+                const enemy = new Enemy(path, this.enemySpeed, this.enemyMaxHp);
+                this.enemies.push(enemy);
+            }
+
+            update(dt) {
+                const now = Date.now();
+                if (this.screenShakeTime > 0) {
+                    this.screenShakeTime -= dt;
+                    const container = this.canvas.parentElement;
+                    if (this.screenShakeTime <= 0) {
+                        container.classList.remove('screen-shake');
+                    } else {
+                        container.classList.add('screen-shake');
+                    }
+                }
+                
+                if (!this.waveInProgress) return;
+                
+                if (this.enemySpawnQueue > 0) {
+                    this.enemySpawnTimer += dt;
+                    if (this.enemySpawnTimer >= this.enemySpawnDelay) {
+                        this.spawnEnemy();
+                        this.enemySpawnQueue--;
+                        this.enemySpawnTimer = 0;
+                    }
+                }
+                
+                for (let i = this.enemies.length - 1; i >= 0; i--) {
+                    const enemy = this.enemies[i];
+                    enemy.update(dt);
+                    if (enemy.escaped) {
+                        this.enemies.splice(i, 1);
+                        this.lives--;
+                        this.triggerScreenShake(12, 400);
+                        audioManager.playLoseLife();
+                        this.spawnFloatingText("-1 חיים", enemy.x, enemy.y, '#f43f5e');
+                        this.updateUi();
+                        if (this.lives <= 0) {
+                            this.stopWave(false);
+                        }
+                        continue;
+                    }
+                    if (enemy.hp <= 0) {
+                        this.enemies.splice(i, 1);
+                        audioManager.playExplosion();
+                        this.score += 20 * this.wave;
+                        this.updateUi();
+                        for (let k = 0; k < 20; k++) {
+                            const angle = Math.random() * Math.PI * 2;
+                            const speed = Math.random() * 3 + 1;
+                            this.particles.push(new Particle(
+                                enemy.x, enemy.y,
+                                Math.cos(angle) * speed, Math.sin(angle) * speed,
+                                '#fbbf24', Math.random() * 3 + 1.5, 800
+                            ));
+                        }
+                        if (this.enemies.length === 0 && this.enemySpawnQueue === 0) {
+                            if (this.currentSeqIndex >= this.traversalSequence.length) {
+                                this.stopWave(true);
+                            }
+                        }
+                    }
+                }
+                
+                this.lasers = this.lasers.filter(laser => now - laser.startTime < laser.duration);
+                
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    this.particles[i].update(dt);
+                    if (this.particles[i].alpha <= 0) {
+                        this.particles.splice(i, 1);
+                    }
+                }
+                
+                for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+                    const ft = this.floatingTexts[i];
+                    const elapsed = now - ft.startTime;
+                    ft.y += ft.vy;
+                    ft.alpha = 1.0 - (elapsed / ft.life);
+                    if (elapsed >= ft.life) {
+                        this.floatingTexts.splice(i, 1);
+                    }
+                }
+                
+                this.frozenNodes.forEach((endTime, nodeId) => {
+                    if (now >= endTime) {
+                        this.frozenNodes.delete(nodeId);
+                        const node = this.tree.nodes.find(n => n.id === nodeId);
+                        if (node) {
+                            this.spawnFloatingText("מוכן!", node.x, node.y - 25, '#10b981');
+                            for (let i = 0; i < 8; i++) {
+                                const angle = Math.random() * Math.PI * 2;
+                                this.particles.push(new Particle(
+                                    node.x, node.y,
+                                    Math.cos(angle) * 1.5, Math.sin(angle) * 1.5,
+                                    '#38bdf8', Math.random() * 2 + 1, 400
+                                ));
+                            }
+                        }
+                    }
+                });
+            }
+
+            draw() {
+                const width = this.canvas.width / (window.devicePixelRatio || 1);
+                const height = this.canvas.height / (window.devicePixelRatio || 1);
+                this.ctx.clearRect(0, 0, width, height);
+                this.ctx.save();
+                if (this.screenShakeTime > 0) {
+                    const dx = (Math.random() - 0.5) * this.screenShakeIntensity;
+                    const dy = (Math.random() - 0.5) * this.screenShakeIntensity;
+                    this.ctx.translate(dx, dy);
+                }
+                
+                this.drawConnections();
+                this.drawLasers();
+                this.drawEnemies();
+                this.drawNodes();
+                this.particles.forEach(p => p.draw(this.ctx));
+                
+                this.ctx.font = `bold 14px ${this.getComputedFont()}`;
+                this.ctx.textAlign = 'center';
+                this.floatingTexts.forEach(ft => {
+                    this.ctx.save();
+                    this.ctx.globalAlpha = Math.max(0, ft.alpha);
+                    this.ctx.fillStyle = ft.color;
+                    this.ctx.fillText(ft.text, ft.x, ft.y);
+                    this.ctx.restore();
+                });
+                this.ctx.restore();
+            }
+
+            drawConnections() {
+                this.ctx.lineWidth = 6;
+                const drawBranch = (node) => {
+                    if (!node) return;
+                    if (node.left) {
+                        this.ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(node.x, node.y);
+                        this.ctx.lineTo(node.left.x, node.left.y);
+                        this.ctx.stroke();
+                        this.ctx.lineWidth = 2;
+                        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(node.x, node.y);
+                        this.ctx.lineTo(node.left.x, node.left.y);
+                        this.ctx.stroke();
+                        this.ctx.lineWidth = 6;
+                        drawBranch(node.left);
+                    }
+                    if (node.right) {
+                        this.ctx.strokeStyle = 'rgba(168, 85, 247, 0.15)';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(node.x, node.y);
+                        this.ctx.lineTo(node.right.x, node.right.y);
+                        this.ctx.stroke();
+                        this.ctx.lineWidth = 2;
+                        this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                        this.ctx.beginPath();
+                        this.ctx.moveTo(node.x, node.y);
+                        this.ctx.lineTo(node.right.x, node.right.y);
+                        this.ctx.stroke();
+                        this.ctx.lineWidth = 6;
+                        drawBranch(node.right);
+                    }
+                };
+                drawBranch(this.tree.root);
+            }
+
+            drawLasers() {
+                this.lasers.forEach(laser => {
+                    const now = Date.now();
+                    const lifeRatio = (now - laser.startTime) / laser.duration;
+                    const alpha = 1.0 - lifeRatio;
+                    this.ctx.save();
+                    this.ctx.lineWidth = 8 * alpha;
+                    this.ctx.strokeStyle = `rgba(6, 182, 212, ${alpha * 0.4})`;
+                    this.ctx.shadowColor = '#06b6d4';
+                    this.ctx.shadowBlur = 15;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(laser.x1, laser.y1);
+                    this.ctx.lineTo(laser.x2, laser.y2);
+                    this.ctx.stroke();
+                    this.ctx.lineWidth = 3 * alpha;
+                    this.ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                    this.ctx.shadowBlur = 0;
+                    this.ctx.stroke();
+                    this.ctx.restore();
+                });
+            }
+
+            drawEnemies() {
+                this.enemies.forEach(enemy => {
+                    this.ctx.save();
+                    this.ctx.beginPath();
+                    this.ctx.arc(enemy.x, enemy.y, enemy.size + 4, 0, Math.PI * 2);
+                    this.ctx.strokeStyle = 'rgba(244, 63, 94, 0.15)';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.stroke();
+                    this.ctx.beginPath();
+                    this.ctx.arc(enemy.x, enemy.y, enemy.size, 0, Math.PI * 2);
+                    this.ctx.fillStyle = '#f43f5e';
+                    this.ctx.shadowColor = '#f43f5e';
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.fill();
+                    this.ctx.beginPath();
+                    this.ctx.arc(enemy.x, enemy.y, enemy.size / 2, 0, Math.PI * 2);
+                    this.ctx.fillStyle = '#ffffff';
+                    this.ctx.shadowBlur = 0;
+                    this.ctx.fill();
+                    const barWidth = enemy.size * 2.5;
+                    const barHeight = 4;
+                    const bx = enemy.x - barWidth / 2;
+                    const by = enemy.y - enemy.size - 8;
+                    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                    this.ctx.fillRect(bx, by, barWidth, barHeight);
+                    const hpRatio = Math.max(0, enemy.hp / enemy.maxHp);
+                    this.ctx.fillStyle = hpRatio > 0.5 ? '#10b981' : hpRatio > 0.25 ? '#f59e0b' : '#f43f5e';
+                    this.ctx.fillRect(bx, by, barWidth * hpRatio, barHeight);
+                    this.ctx.restore();
+                });
+            }
+
+            drawNodes() {
+                const fontStack = this.getComputedFont();
+                const now = Date.now();
+                this.tree.nodes.forEach(node => {
+                    this.ctx.save();
+                    const isFrozen = this.frozenNodes.has(node.id);
+                    const isClicked = this.clickedNodes.has(node.id);
+                    const isTarget = this.gameMode === 'practice' && 
+                                     this.waveInProgress &&
+                                     this.traversalSequence[this.currentSeqIndex] &&
+                                     this.traversalSequence[this.currentSeqIndex].id === node.id;
+                    if (isFrozen) {
+                        this.ctx.shadowColor = '#38bdf8';
+                        this.ctx.shadowBlur = 15;
+                        this.ctx.strokeStyle = '#38bdf8';
+                        this.ctx.fillStyle = '#062033';
+                    } else if (isClicked) {
+                        this.ctx.shadowColor = '#10b981';
+                        this.ctx.shadowBlur = 15;
+                        this.ctx.strokeStyle = '#10b981';
+                        this.ctx.fillStyle = '#052213';
+                    } else if (isTarget) {
+                        const pulse = Math.abs(Math.sin(now / 200));
+                        this.ctx.shadowColor = '#a855f7';
+                        this.ctx.shadowBlur = 10 + pulse * 12;
+                        this.ctx.strokeStyle = `rgba(168, 85, 247, ${0.5 + pulse * 0.5})`;
+                        this.ctx.fillStyle = 'rgba(30, 10, 60, 0.9)';
+                    } else {
+                        this.ctx.strokeStyle = 'rgba(168, 85, 247, 0.4)';
+                        this.ctx.fillStyle = 'rgba(15, 8, 34, 0.9)';
+                    }
+                    this.ctx.beginPath();
+                    this.ctx.arc(node.x, node.y, this.nodeRadius, 0, Math.PI * 2);
+                    this.ctx.lineWidth = 3;
+                    this.ctx.fill();
+                    this.ctx.stroke();
+                    this.ctx.shadowBlur = 0;
+                    if (isTarget) {
+                        this.ctx.strokeStyle = '#a855f7';
+                        this.ctx.lineWidth = 1;
+                        this.ctx.setLineDash([4, 4]);
+                        this.ctx.beginPath();
+                        this.ctx.arc(node.x, node.y, this.nodeRadius + 6, 0, Math.PI * 2);
+                        this.ctx.stroke();
+                        this.ctx.setLineDash([]);
+                    }
+                    this.ctx.beginPath();
+                    this.ctx.arc(node.x, node.y, this.nodeRadius * 0.65, 0, Math.PI * 2);
+                    this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.stroke();
+                    this.ctx.font = `bold 16px ${fontStack}`;
+                    this.ctx.textAlign = 'center';
+                    this.ctx.textBaseline = 'middle';
+                    if (isFrozen) this.ctx.fillStyle = '#38bdf8';
+                    else if (isClicked) this.ctx.fillStyle = '#10b981';
+                    else if (isTarget) this.ctx.fillStyle = '#ffffff';
+                    else this.ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                    this.ctx.fillText(node.label, node.x, node.y);
+                    if (isFrozen) {
+                        const freezeEndTime = this.frozenNodes.get(node.id);
+                        const timeLeft = Math.max(0, (freezeEndTime - now) / 1000);
+                        this.ctx.beginPath();
+                        this.ctx.arc(node.x, node.y, this.nodeRadius + 4, -Math.PI / 2, -Math.PI / 2 + (timeLeft / 3.0) * Math.PI * 2);
+                        this.ctx.strokeStyle = '#38bdf8';
+                        this.ctx.lineWidth = 3;
+                        this.ctx.stroke();
+                        this.ctx.font = `bold 9px ${fontStack}`;
+                        this.ctx.fillStyle = '#38bdf8';
+                        this.ctx.fillText(`${timeLeft.toFixed(1)}s`, node.x, node.y + this.nodeRadius + 14);
+                    }
+                    this.ctx.restore();
+                });
+            }
+
+            getComputedFont() {
+                return window.getComputedStyle(document.body).fontFamily;
+            }
+
+            updateUi() {
+                document.getElementById('ui-score').textContent = this.score;
+                document.getElementById('ui-lives').textContent = this.lives;
+                document.getElementById('ui-errors').textContent = this.errorsCount;
+                document.getElementById('ui-time').textContent = this.elapsedTime;
+                document.getElementById('ui-wave').textContent = this.wave;
+                const startBtn = document.getElementById('btn-start-wave');
+                if (startBtn) startBtn.disabled = this.waveInProgress;
+                document.getElementById('btn-mode-practice').className = `btn-tab ${this.gameMode === 'practice' ? 'active' : ''}`;
+                document.getElementById('btn-mode-challenge').className = `btn-tab ${this.gameMode === 'challenge' ? 'active' : ''}`;
+            }
+
+            updateSequenceBar() {
+                const container = document.getElementById('sequence-nodes');
+                if (!container) return;
+                container.innerHTML = '';
+                this.traversalSequence.forEach((node, index) => {
+                    const nodeDiv = document.createElement('div');
+                    const isCompleted = index < this.currentSeqIndex;
+                    const isTarget = index === this.currentSeqIndex && this.waveInProgress;
+                    nodeDiv.className = `seq-node ${isCompleted ? 'completed' : ''} ${isTarget ? 'active-target' : ''}`;
+                    if (this.gameMode === 'challenge') {
+                        nodeDiv.textContent = isCompleted ? node.label : '?';
+                    } else {
+                        nodeDiv.textContent = node.label;
+                    }
+                    container.appendChild(nodeDiv);
+                });
+            }
+
+            logMessage() {} // Stubbed since logs removed
+
+            showToast(message, type = '') {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                let icon = 'ℹ️';
+                if (type === 'success') icon = '✅';
+                if (type === 'danger') icon = '❄️';
+                if (type === 'warning') icon = '⚠️';
+                toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => toast.classList.add('show'), 50);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+
+            showWinModal(waveScore) {
+                const overlay = document.getElementById('modal-win');
+                if (!overlay) return;
+                document.getElementById('modal-win-score').textContent = this.score;
+                document.getElementById('modal-win-wave-score').textContent = waveScore;
+                document.getElementById('modal-win-time').textContent = this.elapsedTime;
+                document.getElementById('modal-win-errors').textContent = this.errorsCount;
+                overlay.classList.add('active');
+            }
+
+            closeWinModal(nextWave = false) {
+                const overlay = document.getElementById('modal-win');
+                if (overlay) overlay.classList.remove('active');
+                if (nextWave) {
+                    this.wave++;
+                    this.errorsCount = 0;
+                    this.elapsedTime = 0;
+                    this.generateNewTree();
+                    this.startWave();
+                } else {
+                    this.resetGame();
+                }
+            }
+
+            showGameOverModal() {
+                const overlay = document.getElementById('modal-gameover');
+                if (!overlay) return;
+                document.getElementById('modal-go-score').textContent = this.score;
+                document.getElementById('modal-go-wave').textContent = this.wave;
+                overlay.classList.add('active');
+            }
+
+            closeGameOverModal() {
+                const overlay = document.getElementById('modal-gameover');
+                if (overlay) overlay.classList.remove('active');
+                this.resetGame();
+            }
+        }
+
+        class Enemy {
+            constructor(path, speed, maxHp) {
+                this.path = path;
+                this.speed = speed;
+                this.maxHp = maxHp;
+                this.hp = maxHp;
+                this.currentNodeIndex = 0;
+                this.targetNodeIndex = 1;
+                this.x = path[0].x;
+                this.y = path[0].y;
+                this.size = 8;
+                this.escaped = false;
+            }
+            update(dt) {
+                if (this.escaped) return;
+                const targetNode = this.path[this.targetNodeIndex];
+                if (!targetNode) {
+                    this.escaped = true;
+                    return;
+                }
+                const dx = targetNode.x - this.x;
+                const dy = targetNode.y - this.y;
+                const distance = Math.hypot(dx, dy);
+                const step = (this.speed * dt * 60) / 1000;
+                if (distance <= step) {
+                    this.x = targetNode.x;
+                    this.y = targetNode.y;
+                    this.currentNodeIndex++;
+                    this.targetNodeIndex++;
+                    if (this.targetNodeIndex >= this.path.length) {
+                        this.escaped = true;
+                    }
+                } else {
+                    this.x += (dx / distance) * step;
+                    this.y += (dy / distance) * step;
+                }
+            }
+        }
+
+        class Particle {
+            constructor(x, y, vx, vy, color, size, life) {
+                this.x = x; this.y = y;
+                this.vx = vx; this.vy = vy;
+                this.color = color; this.size = size;
+                this.life = life; this.maxLife = life;
+                this.alpha = 1.0;
+            }
+            update(dt) {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.life -= dt;
+                this.alpha = Math.max(0, this.life / this.maxLife);
+            }
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        /**
+         * ==========================================
+         * 5. App Setup & Event Binding
+         * ==========================================
+         */
+        const traversalDocs = {
+            inorder: {
+                title: "סריקה בסדר תוכי (In-Order)",
+                desc: "בסריקה זו אנו סורקים תחילה את כל הצמתים בתת-העץ השמאלי, לאחר מכן מבקרים בצומת הנוכחי (שורש), ולבסוף סורקים את כל הצמתים בתת-העץ הימני. אם העץ הוא עץ חיפוש בינארי (BST), סריקה זו תניב את האיברים בסדר ממוין!",
+                code: "void inOrder(Node n) {\n  if (n == null) return;\n  inOrder(n.left);\n  print(n.label);\n  inOrder(n.right);\n}",
+                steps: [
+                    "סרוק רקורסיבית את <strong>תת-העץ השמאלי</strong>.",
+                    "בקר ב<strong>צומת הנוכחי (השורש)</strong>.",
+                    "סרוק רקורסיבית את <strong>תת-העץ הימני</strong>."
+                ]
+            },
+            preorder: {
+                title: "סריקה בסדר קדם (Pre-Order)",
+                desc: "סריקה זו מתחילה ישירות בביקור בצומת הנוכחי (שורש), לאחר מכן סורקת את תת-העץ השמאלי במלואו, ולבסוף את תת-העץ הימני. שיטה זו משמשת לעותק של מבנה העץ כולו או לביצוע חישובים המתחילים מלמעלה.",
+                code: "void preOrder(Node n) {\n  if (n == null) return;\n  print(n.label);\n  preOrder(n.left);\n  preOrder(n.right);\n}",
+                steps: [
+                    "בקר ב<strong>צומת הנוכחי (השורש)</strong>.",
+                    "סרוק רקורסיבית את <strong>תת-העץ השמאלי</strong>.",
+                    "סרוק רקורסיבית את <strong>תת-העץ הימני</strong>."
+                ]
+            },
+            postorder: {
+                title: "סריקה בסדר לתר (Post-Order)",
+                desc: "סריקה זו מבקרת בצומת הנוכחי (שורש) רק לאחר שסיימה לחלוטין את סריקת שני בניו (השמאלי והימני). שימוש נפוץ בה הוא למחיקת עץ (מלמטה למעלה) או לחישוב ביטויים מתמטיים (פולני הפוך).",
+                code: "void postOrder(Node n) {\n  if (n == null) return;\n  postOrder(n.left);\n  postOrder(n.right);\n  print(n.label);\n}",
+                steps: [
+                    "סרוק רקורסיבית את <strong>תת-העץ השמאלי</strong>.",
+                    "סרוק רקורסיבית את <strong>תת-העץ הימני</strong>.",
+                    "בקר ב<strong>צומת הנוכחי (השורש)</strong>."
+                ]
+            },
+            levelorder: {
+                title: "סריקה לפי רמות (Level-Order / BFS)",
+                desc: "סריקה זו עוברת על צמתי העץ בצורה רוחבית - רמה אחר רמה מלמעלה למטה, ומשמאל לימין בכל רמה. כדי לממש אותה, אנו נעזרים במבנה נתונים של תור (Queue) כדי לזכור את הצמתים הבאים בתור.",
+                code: "void levelOrder(Node root) {\n  Queue q = new Queue();\n  q.enqueue(root);\n  while(!q.isEmpty()) {\n    Node n = q.dequeue();\n    print(n.label);\n    if(n.left) q.enqueue(n.left);\n    if(n.right) q.enqueue(n.right);\n  }\n}",
+                steps: [
+                    "הכנס את שורש העץ לתוך <strong>תור</strong>.",
+                    "הוצא צומת מהתור ובקר בו.",
+                    "הכנס לתור את בניו (שמאל ואז ימין) וחזור על התהליך עד שהתור יתרוקן."
+                ]
+            }
+        };
+
+        const traversalSelect = document.getElementById('traversal-select');
+        const sliderNodeCount = document.getElementById('slider-node-count');
+        const nodeCountVal = document.getElementById('node-count-val');
+        
+        const btnStartWave = document.getElementById('btn-start-wave');
+        const btnRestart = document.getElementById('btn-restart');
+        const btnSound = document.getElementById('btn-sound');
+        const btnTutorial = document.getElementById('btn-tutorial');
+        
+        const btnModePractice = document.getElementById('btn-mode-practice');
+        const btnModeChallenge = document.getElementById('btn-mode-challenge');
+        const seedPanel = document.getElementById('seed-panel');
+        const inputSeed = document.getElementById('input-seed');
+        const btnApplySeed = document.getElementById('btn-apply-seed');
+        
+        document.getElementById('btn-close-welcome').addEventListener('click', () => {
+            document.getElementById('modal-welcome').classList.remove('active');
+            audioManager.resumeContext();
+        });
+        
+        btnTutorial.addEventListener('click', () => {
+            document.getElementById('modal-welcome').classList.add('active');
+        });
+
+        document.getElementById('btn-next-wave').addEventListener('click', () => {
+            game.closeWinModal(true);
+        });
+        document.getElementById('btn-win-close').addEventListener('click', () => {
+            game.closeWinModal(false);
+        });
+
+        document.getElementById('btn-go-cancel').addEventListener('click', () => {
+            game.closeGameOverModal();
+        });
+
+        const game = new GameEngine();
+
+        function updateEducationalText(type) {
+            const data = traversalDocs[type];
+            if (!data) return;
+
+            document.getElementById('traversal-desc').textContent = data.desc;
+            document.getElementById('traversal-code').textContent = data.code;
+            
+            const stepsOl = document.getElementById('traversal-steps');
+            stepsOl.innerHTML = '';
+            data.steps.forEach(stepText => {
+                const li = document.createElement('li');
+                li.innerHTML = stepText;
+                stepsOl.appendChild(li);
+            });
+        }
+
+        updateEducationalText('inorder');
+
+        traversalSelect.addEventListener('change', (e) => {
+            game.traversalType = e.target.value;
+            updateEducationalText(e.target.value);
+            game.resetGame();
+        });
+
+        sliderNodeCount.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value);
+            nodeCountVal.textContent = val;
+            game.nodeCount = val;
+            game.resetGame();
+        });
+
+        btnModePractice.addEventListener('click', () => {
+            game.gameMode = 'practice';
+            seedPanel.style.display = 'none';
+            sliderNodeCount.disabled = false;
+            traversalSelect.disabled = false;
+            game.traversalType = traversalSelect.value;
+            updateEducationalText(game.traversalType);
+            game.nodeCount = parseInt(sliderNodeCount.value);
+            nodeCountVal.textContent = game.nodeCount;
+            game.resetGame();
+        });
+
+        btnModeChallenge.addEventListener('click', () => {
+            game.gameMode = 'challenge';
+            seedPanel.style.display = 'block';
+            sliderNodeCount.disabled = true;
+            traversalSelect.disabled = true;
+            game.resetGame();
+        });
+
+        btnApplySeed.addEventListener('click', () => {
+            const seedVal = inputSeed.value.trim();
+            if (seedVal) {
+                game.seed = seedVal;
+                game.resetGame();
+            }
+        });
+
+        btnStartWave.addEventListener('click', () => {
+            game.startWave();
+        });
+
+        btnRestart.addEventListener('click', () => {
+            if (confirm("האם אתה בטוח שברצונך לאפס את המשחק והניקוד?")) {
+                game.resetGame();
+            }
+        });
+
+        let isMuted = false;
+        btnSound.addEventListener('click', () => {
+            isMuted = !isMuted;
+            audioManager.setMuted(isMuted);
+            const soundIcon = document.getElementById('sound-icon');
+            if (isMuted) {
+                soundIcon.innerHTML = `
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                `;
+                soundIcon.style.color = 'var(--text-muted)';
+                game.showToast("השמע מושתק", "warning");
+            } else {
+                soundIcon.innerHTML = `
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                `;
+                soundIcon.style.color = 'var(--secondary)';
+                game.showToast("השמע פעיל", "success");
+            }
+        });
+
+        let lastTimestamp = performance.now();
+        function gameLoop(timestamp) {
+            const dt = timestamp - lastTimestamp;
+            lastTimestamp = timestamp;
+            game.update(dt);
+            game.draw();
+            requestAnimationFrame(gameLoop);
+        }
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>

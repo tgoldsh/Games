@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אתגר תחנת הרכבת: מחסנית ותור | Train Station Challenge</title>
+    <!-- Tailwind CSS for modern neon design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;800&family=Rubik:wght@300;400;500;700&display=swap');
+
+        :root {
+            --bg-dark: #070314;
+            --bg-card: rgba(15, 8, 32, 0.7);
+            --border-color: rgba(168, 85, 247, 0.2);
+            --primary: #a855f7;       /* Neon Purple */
+            --secondary: #06b6d4;     /* Neon Cyan */
+            --success: #10b981;       /* Neon Green */
+            --danger: #f43f5e;        /* Neon Red */
+            --warning: #f59e0b;       /* Neon Orange */
+            --glow-primary: 0 0 15px rgba(168, 85, 247, 0.5);
+            --glow-secondary: 0 0 15px rgba(6, 182, 212, 0.5);
+            --font-primary: 'Cairo', 'Rubik', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #f3f4f6;
+            font-family: var(--font-primary);
+            background-image: 
+                radial-gradient(at 5% 10%, rgba(168, 85, 247, 0.15) 0px, transparent 50%),
+                radial-gradient(at 95% 90%, rgba(6, 182, 212, 0.12) 0px, transparent 50%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* Customize scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Train Track styling */
+        .track {
+            background: repeating-linear-gradient(
+                90deg,
+                rgba(255, 255, 255, 0.05),
+                rgba(255, 255, 255, 0.05) 5px,
+                rgba(0, 0, 0, 0) 5px,
+                rgba(0, 0, 0, 0) 15px
+            );
+            border-top: 3px double rgba(255, 255, 255, 0.2);
+            border-bottom: 3px double rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        .track-vertical {
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.05),
+                rgba(255, 255, 255, 0.05) 5px,
+                rgba(0, 0, 0, 0) 5px,
+                rgba(0, 0, 0, 0) 15px
+            );
+            border-left: 3px double rgba(255, 255, 255, 0.2);
+            border-right: 3px double rgba(255, 255, 255, 0.2);
+            position: relative;
+        }
+
+        /* Glassmorphism panel */
+        .glass-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Active Switch Glowing Route */
+        .active-route {
+            border-color: var(--secondary) !important;
+            box-shadow: var(--glow-secondary);
+        }
+
+        /* Train Car styling */
+        .train-car {
+            transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            position: absolute;
+            z-index: 10;
+        }
+
+        /* Glowing text & colors */
+        .glow-cyan {
+            text-shadow: var(--glow-secondary);
+            color: var(--secondary);
+        }
+
+        .glow-purple {
+            text-shadow: var(--glow-primary);
+            color: var(--primary);
+        }
+
+        /* Animation for wrong placement */
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+
+        .derail-shake {
+            animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* Code Block stylings */
+        .code-block {
+            font-family: 'Courier New', Courier, monospace;
+            direction: ltr;
+            text-align: left;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header bar -->
+    <header class="bg-[#0b0516]/85 backdrop-blur-md border-b border-purple-900/40 px-6 py-3 flex justify-between items-center shadow-lg z-20 flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-purple-600 to-cyan-500 p-2 rounded-lg text-black font-extrabold text-xl tracking-wider">🚂 RC</div>
+            <div>
+                <h1 class="text-xl font-extrabold bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent">אתגר תחנת הרכבת</h1>
+                <p class="text-xs text-gray-400">הבנה מעשית של מחסנית (Stack) ותור (Queue)</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button id="btn-tutorial" class="text-xs bg-purple-950/40 hover:bg-purple-900/60 border border-purple-500/30 px-3 py-1.5 rounded-md transition duration-200">📖 הוראות משחק</button>
+            <button id="btn-sound" class="w-9 h-9 flex items-center justify-center rounded-full bg-cyan-950/30 border border-cyan-500/30 hover:border-cyan-400 transition" title="השתק/הפעל שמע">
+                <svg id="sound-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-cyan-400">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="flex-grow grid grid-cols-1 xl:grid-cols-12 gap-5 p-5 xl:max-h-[calc(100vh-65px)] xl:overflow-hidden">
+        
+        <!-- Left Column: Levels & Score (Col span 3) -->
+        <aside class="xl:col-span-3 flex flex-col gap-4 xl:overflow-y-auto">
+            
+            <!-- Statistics glass-panel -->
+            <div class="glass-panel rounded-xl p-4 flex-shrink-0">
+                <h2 class="text-sm font-bold border-b border-purple-900/40 pb-2 mb-3 flex items-center gap-2">
+                    <span class="text-purple-400">📊</span> נתוני שלב וציון
+                </h2>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-white/5 border border-white/5 rounded-lg p-2.5 text-center">
+                        <div class="text-xs text-gray-400">ציון כולל</div>
+                        <div id="ui-total-score" class="text-xl font-black text-purple-400">0</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/5 rounded-lg p-2.5 text-center">
+                        <div class="text-xs text-gray-400">שגיאות השלב</div>
+                        <div id="ui-errors" class="text-xl font-black text-rose-500">0</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/5 rounded-lg p-2.5 text-center">
+                        <div class="text-xs text-gray-400">צעדים שבוצעו</div>
+                        <div id="ui-steps" class="text-xl font-black text-cyan-400">0</div>
+                    </div>
+                    <div class="bg-white/5 border border-white/5 rounded-lg p-2.5 text-center">
+                        <div class="text-xs text-gray-400">שיא אישי</div>
+                        <div id="ui-best-score" class="text-xl font-black text-amber-500">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Level Selector glass-panel -->
+            <div class="glass-panel rounded-xl p-4 flex-grow flex flex-col xl:h-0 xl:min-h-[300px]">
+                <h2 class="text-sm font-bold border-b border-purple-900/40 pb-2 mb-3 flex items-center justify-between flex-shrink-0">
+                    <span>🎮 שלבי למידה</span>
+                    <span id="ui-mode-badge" class="text-[10px] bg-cyan-500 text-black font-extrabold px-1.5 py-0.5 rounded">לימוד</span>
+                </h2>
+                
+                <!-- Scrollable level list, guaranteeing it fits completely and wraps naturally -->
+                <div id="level-list" class="flex flex-col gap-3 overflow-y-auto flex-grow pr-1">
+                    <!-- Dynamic levels injection -->
+                </div>
+
+                <!-- Custom sandbox controller -->
+                <button id="btn-custom-sandbox" class="mt-4 w-full text-xs bg-gradient-to-r from-purple-800 to-indigo-800 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-2 px-3 rounded-lg border border-purple-500/30 shadow transition duration-200 flex items-center justify-center gap-1.5 flex-shrink-0">
+                    ⚙️ כנס למצב בניית שלב (Sandbox)
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center Column: Visual Train Tracks & Control Board (Col span 6) -->
+        <main class="xl:col-span-6 flex flex-col gap-4 xl:max-h-full xl:overflow-hidden">
+            
+            <!-- Target Train Goal bar (Will never shrink/be hidden) -->
+            <div class="glass-panel rounded-xl p-3 flex items-center justify-between gap-4 border-l-4 border-l-amber-500 flex-shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">🎯</span>
+                    <div>
+                        <div class="text-xs font-extrabold text-amber-500">הרכבת המבוקשת ביציאה (יעד):</div>
+                        <div class="text-[10px] text-gray-400">עליכם לנתב את קרונות הכניסה כך שיצאו בסדר הזה בדיוק משמאל לימין!</div>
+                    </div>
+                </div>
+                <div id="target-train-container" class="flex flex-row-reverse gap-1.5 p-1 bg-black/40 rounded-lg border border-white/5 min-h-[42px] min-w-[120px] items-center justify-end flex-shrink-0">
+                    <!-- Filled dynamically with required train cargo output direction -->
+                </div>
+            </div>
+
+            <!-- Visual Train Yard Arena (Flexibly shrinks on small screens, preventing pushing controls out of view) -->
+            <div id="train-yard" class="relative flex-grow flex-shrink min-h-[280px] xl:h-0 bg-slate-950/90 rounded-2xl border border-purple-900/30 overflow-hidden shadow-2xl flex flex-col justify-between p-4 select-none">
+                
+                <!-- Background visual grids & tracks overlay -->
+                <div class="absolute inset-0 pointer-events-none opacity-10 bg-[linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:20px_20px]"></div>
+
+                <!-- 1. STACK TRACK SPUR (Top, vertical dead-end) -->
+                <div class="absolute top-[15px] left-[50%] -translate-x-1/2 w-20 h-[110px] flex flex-col justify-end items-center">
+                    <div class="text-[10px] text-purple-400 font-extrabold bg-[#070314] px-1.5 py-0.5 rounded-full border border-purple-500/20 shadow z-10 -translate-y-2">מחסנית (Stack) - LIFO</div>
+                    <div id="visual-stack-track" class="track-vertical w-12 h-full bg-[#110928]/40 border-t-4 border-t-red-500/80 rounded-t-lg flex flex-col-reverse justify-start items-center gap-1 p-1">
+                        <!-- Stack visual cars placeholder -->
+                    </div>
+                </div>
+
+                <!-- 2. QUEUE BYPASS LOOP (Bottom, horizontal track) -->
+                <div class="absolute bottom-[15px] left-[15%] right-[15%] h-12 flex flex-col justify-center">
+                    <div class="absolute -top-4.5 left-[50%] -translate-x-1/2 text-[10px] text-cyan-400 font-extrabold bg-[#070314] px-1.5 py-0.5 rounded-full border border-cyan-500/20 shadow z-10">תור (Queue) - FIFO</div>
+                    <div id="visual-queue-track" class="track w-full h-9 bg-[#07192a]/40 rounded-lg flex flex-row items-center justify-start gap-1.5 px-3">
+                        <!-- Queue visual cars placeholder -->
+                    </div>
+                </div>
+
+                <!-- Connection Lines (SVG) -> Glows dynamically based on switch -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="5" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                        </filter>
+                    </defs>
+                    <!-- Input to Stack -->
+                    <path id="path-stack" d="" fill="none" stroke="rgba(168, 85, 247, 0.15)" stroke-width="4" />
+                    <!-- Input to Queue -->
+                    <path id="path-queue" d="" fill="none" stroke="rgba(6, 182, 212, 0.15)" stroke-width="4" />
+                    <!-- Input to Output -->
+                    <path id="path-output" d="" fill="none" stroke="rgba(16, 185, 129, 0.15)" stroke-width="4" />
+                </svg>
+
+                <!-- 3. MAIN HORIZONTAL INPUT/OUTPUT TRACK (Middle - absolutely centered so it never gets misaligned) -->
+                <div class="absolute top-[52%] -translate-y-1/2 left-0 right-0 px-4 flex justify-between items-center z-10">
+                    
+                    <!-- INPUT TERMINAL (Left) -->
+                    <div class="flex flex-col items-start w-[33%]">
+                        <span class="text-[10px] text-purple-400 font-extrabold mb-1">קלט (רכבת נכנסת):</span>
+                        <div id="visual-input-track" class="track w-full h-11 bg-white/5 rounded-l-lg flex flex-row-reverse items-center justify-start gap-1.5 px-2">
+                            <!-- Input cars here -->
+                        </div>
+                    </div>
+
+                    <!-- CENTRAL SWITCHING POINT -->
+                    <div class="flex flex-col justify-center items-center w-[18%] px-1">
+                        <div class="text-[9px] text-gray-400 mb-1">בחר נתיב:</div>
+                        <div class="flex flex-col gap-1 w-full max-w-[85px]">
+                            <!-- Switch Stack -->
+                            <button id="switch-btn-stack" onclick="game.selectRoute('stack')" class="text-[9px] font-bold border border-purple-500/30 bg-purple-950/20 hover:bg-purple-900/40 text-purple-300 py-1 px-1 rounded transition">
+                                🔼 מחסנית
+                            </button>
+                            <!-- Switch Direct Output -->
+                            <button id="switch-btn-output" onclick="game.selectRoute('output')" class="text-[9px] font-bold border border-emerald-500/30 bg-emerald-950/20 hover:bg-emerald-900/40 text-emerald-300 py-1 px-1 rounded transition">
+                                ➔ יציאה
+                            </button>
+                            <!-- Switch Queue -->
+                            <button id="switch-btn-queue" onclick="game.selectRoute('queue')" class="text-[9px] font-bold border border-cyan-500/30 bg-cyan-950/20 hover:bg-cyan-900/40 text-cyan-300 py-1 px-1 rounded transition">
+                                🔽 תור
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- OUTPUT TERMINAL (Right) -->
+                    <div class="flex flex-col items-end w-[40%]">
+                        <span class="text-[10px] text-emerald-400 font-extrabold mb-1">פלט (קרונות שיצאו):</span>
+                        <div id="visual-output-track" class="track w-full h-11 bg-emerald-950/20 border-emerald-900/30 rounded-r-lg flex flex-row items-center justify-start gap-1.5 px-2">
+                            <!-- Output cars here -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Train Control Board Panel (Guaranteed to be fully visible and locked at the bottom on desktop) -->
+            <div class="glass-panel rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 flex-shrink-0">
+                
+                <!-- Main Car controls -->
+                <div class="flex flex-wrap gap-2 justify-center md:justify-start w-full md:w-auto">
+                    <button id="btn-dispatch" onclick="game.dispatchCar()" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-black font-extrabold px-4 py-2.5 rounded-lg shadow-lg hover:shadow-purple-500/20 text-sm transition flex items-center gap-1">
+                        🚀 שגר קרון נכנס (Dispatch)
+                    </button>
+                    <button id="btn-pop" onclick="game.popStack()" class="border border-purple-500 text-purple-400 hover:bg-purple-950/40 font-bold px-3 py-2.5 rounded-lg text-xs transition">
+                        🔼 Pop מהמחסנית
+                    </button>
+                    <button id="btn-dequeue" onclick="game.dequeueQueue()" class="border border-cyan-500 text-cyan-400 hover:bg-cyan-950/40 font-bold px-3 py-2.5 rounded-lg text-xs transition">
+                        🔽 Remove מהתור
+                    </button>
+                </div>
+
+                <!-- Secondary operations -->
+                <div class="flex gap-2 w-full md:w-auto justify-center">
+                    <button id="btn-impossible" onclick="game.declareImpossible()" class="hidden bg-rose-950/40 border border-rose-500/40 text-rose-300 hover:bg-rose-900/50 hover:border-rose-400 font-extrabold px-3 py-2 rounded-lg text-xs transition flex items-center gap-1 shadow-lg shadow-rose-900/20">
+                        🚫 הכרז כבלתי אפשרי!
+                    </button>
+                    <button id="btn-reset-level" onclick="game.resetLevel()" class="bg-white/5 border border-white/10 hover:bg-white/10 text-gray-300 font-bold px-3 py-2 rounded-lg text-xs transition">
+                        🔄 אפס שלב
+                    </button>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Right Column: Interactive Real-time Java Console Output (Col span 3) -->
+        <aside class="xl:col-span-3 flex flex-col gap-4 overflow-y-auto">
+            
+            <div class="glass-panel rounded-xl p-4 flex flex-col flex-grow xl:h-0 xl:min-h-[300px]">
+                <div class="text-sm font-bold border-b border-purple-900/40 pb-2 mb-3 flex items-center gap-2 flex-shrink-0">
+                    <span class="text-emerald-400">🖥️</span> קונסולת פקודות Java חיה
+                </div>
+                
+                <p class="text-[11px] text-gray-400 mb-2 leading-relaxed flex-shrink-0">
+                    צפו בפקודות ה-Java המבוצעות בזמן אמת על המבנים שלכם בהתאם ללחיצות על המסילה:
+                </p>
+
+                <!-- Java IDE Console window (Enforcing left-aligned LTR layout) -->
+                <div class="flex-grow bg-black/70 border border-purple-500/20 rounded-xl p-3 font-mono text-[10px] text-[#a7f3d0] overflow-y-auto flex flex-col justify-between" style="direction: ltr; text-align: left;">
+                    
+                    <!-- Static Initialization block -->
+                    <div id="java-init-block" class="border-b border-white/10 pb-2 mb-2 select-text flex-shrink-0 text-left">
+                        <span class="text-gray-500">// אתחול המבנים החדשים שלכם:</span><br>
+                        <span class="text-purple-400">Stack</span>&lt;<span class="text-cyan-400">Character</span>&gt; stack = <span class="text-purple-400">new</span> <span class="text-purple-400">Stack</span>&lt;&gt;();<br>
+                        <span class="text-purple-400">Queue</span>&lt;<span class="text-cyan-400">Character</span>&gt; queue = <span class="text-purple-400">new</span> <span class="text-purple-400">Queue</span>&lt;&gt;();
+                    </div>
+
+                    <!-- Dynamic scrollable log of commands executed by user -->
+                    <div id="java-terminal-log" class="flex-grow overflow-y-auto space-y-1.5 select-text pr-1 min-h-[100px] text-left">
+                        <!-- Dynamic code lines will insert here -->
+                    </div>
+
+                    <!-- Bottom helper prompt -->
+                    <div class="mt-2 border-t border-white/10 pt-2 text-[9px] text-gray-500 text-center flex-shrink-0">
+                        קונסולת IDE - לחצו על כפתורים כדי להריץ פקודות
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <!-- Modals -->
+
+    <!-- Welcome & Tutorial Modal -->
+    <div id="modal-welcome" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 transition duration-300 opacity-0 pointer-events-none">
+        <div class="bg-[#0f0822] border-2 border-purple-500 rounded-2xl w-11/12 max-w-lg p-6 text-center shadow-2xl relative">
+            <h2 class="text-2xl font-black bg-gradient-to-r from-purple-500 to-cyan-400 bg-clip-text text-transparent mb-4">ברוכים הבאים לאתגר תחנת הרכבת!</h2>
+            <div class="text-right text-xs text-gray-300 space-y-3 leading-relaxed">
+                <p>המשחק מדמה עבודה עם <strong>מחסניות (Stack)</strong> ו<strong>תורים (Queue)</strong> באמצעות ניתוב קרונות רכבת.</p>
+                <p><strong>איך עובדים עם המסילות?</strong></p>
+                <ul class="list-disc list-inside space-y-2 pr-2">
+                    <li><strong class="text-purple-400">מסילת קלט:</strong> הקרונות מחכים בצד שמאל בסדר כניסה קבוע.</li>
+                    <li><strong class="text-amber-400">מסילת יעד (יציאה):</strong> הסדר שאתם חייבים להרכיב בצד ימין (משמאל לימין).</li>
+                    <li><strong class="text-purple-400">שלוחת המחסנית:</strong> מסילה ללא מוצא למעלה. פועלת כ-<strong>LIFO</strong>. קרון שנכנס אחרון יצא ראשון.</li>
+                    <li><strong class="text-cyan-400">שלוחת התור:</strong> מסילת מעקף למטה. פועלת כ-<strong>FIFO</strong>. קרון שנכנס ראשון יצא ראשון מהצד השני.</li>
+                </ul>
+                <p class="text-center font-bold text-amber-400 bg-amber-500/10 py-1.5 rounded-lg border border-amber-500/20">שים לב! ניקוד גבוה מוענק על מהירות ודיוק. כל טעות סריקה או derail מוריד ניקוד!</p>
+            </div>
+            <button id="btn-close-welcome" class="mt-6 w-full bg-gradient-to-r from-purple-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 text-black font-extrabold py-3 rounded-lg shadow-lg transition duration-200">
+                הבנתי, בואו נתחיל! 🎮
+            </button>
+        </div>
+    </div>
+
+    <!-- Win Level Modal -->
+    <div id="modal-win" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 transition duration-300 opacity-0 pointer-events-none">
+        <div class="bg-[#0f0822] border-2 border-emerald-500 rounded-2xl w-11/12 max-w-md p-6 text-center shadow-2xl">
+            <h2 class="text-2xl font-black text-emerald-400 mb-2">🎉 נהדר! הרכבת הורכבה בהצלחה!</h2>
+            <p id="win-level-title" class="text-xs text-gray-400 mb-4">שלב 1 הושלם בהצלחה.</p>
+            
+            <div class="grid grid-cols-3 gap-2 bg-black/40 rounded-lg p-3 mb-4">
+                <div>
+                    <div id="win-score-bonus" class="text-lg font-black text-purple-400">+100</div>
+                    <div class="text-[9px] text-gray-400">ציון שלב</div>
+                </div>
+                <div>
+                    <div id="win-steps" class="text-lg font-black text-cyan-400">6</div>
+                    <div class="text-[9px] text-gray-400">צעדים</div>
+                </div>
+                <div>
+                    <div id="win-errors" class="text-lg font-black text-rose-500">0</div>
+                    <div class="text-[9px] text-gray-400">שגיאות</div>
+                </div>
+            </div>
+
+            <p class="text-xs text-gray-300 leading-relaxed mb-6" id="win-explanation">
+                הסבר פדגוגי דינמי על ההצלחה בשלב...
+            </p>
+
+            <div class="flex gap-2">
+                <button id="btn-next-level" class="flex-1 bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-black font-extrabold py-2.5 rounded-lg shadow-lg transition">
+                    המשך לשלב הבא ➔
+                </button>
+                <button onclick="document.getElementById('modal-win').classList.add('opacity-0', 'pointer-events-none')" class="bg-white/5 border border-white/10 hover:bg-white/10 text-gray-300 px-4 py-2.5 rounded-lg text-xs transition">
+                    סגור
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sandbox / Custom Level Modal -->
+    <div id="modal-sandbox" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 transition duration-300 opacity-0 pointer-events-none">
+        <div class="bg-[#0f0822] border-2 border-purple-500 rounded-2xl w-11/12 max-w-md p-6 text-center shadow-2xl">
+            <h2 class="text-xl font-black text-purple-400 mb-4">⚙️ הגדרת שלב אישי (Sandbox)</h2>
+            <div class="text-right space-y-3 text-xs mb-6">
+                <div>
+                    <label class="block text-gray-400 font-bold mb-1">רשימת קרונות בכניסה (מופרדים בפסיק, מקסימום 6):</label>
+                    <input type="text" id="input-custom-input" class="w-full bg-black/40 border border-purple-500/30 rounded-lg p-2.5 outline-none focus:border-purple-400 text-center uppercase tracking-wider" value="A,B,C,D">
+                </div>
+                <div>
+                    <label class="block text-gray-400 font-bold mb-1">סדר יציאה מבוקש (מופרדים בפסיק):</label>
+                    <input type="text" id="input-custom-target" class="w-full bg-black/40 border border-purple-500/30 rounded-lg p-2.5 outline-none focus:border-purple-400 text-center uppercase tracking-wider" value="B,A,D,C">
+                </div>
+                <div>
+                    <label class="block text-gray-400 font-bold mb-1">מסילות מורשות לשלב זה:</label>
+                    <div class="flex gap-4 bg-black/30 p-2.5 rounded-lg border border-white/5">
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="checkbox-allow-stack" checked class="accent-purple-500">
+                            מחסנית (Stack)
+                        </label>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="checkbox-allow-queue" checked class="accent-cyan-500">
+                            תור (Queue)
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button id="btn-start-sandbox" class="flex-1 bg-gradient-to-r from-purple-600 to-cyan-500 text-black font-extrabold py-2.5 rounded-lg transition shadow-lg">שגר שלב מותאם אישית!</button>
+                <button onclick="document.getElementById('modal-sandbox').classList.add('opacity-0', 'pointer-events-none')" class="bg-white/5 border border-white/10 hover:bg-white/10 text-gray-300 px-4 py-2.5 rounded-lg text-xs transition">ביטול</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Impossible Level Explanation Modal -->
+    <div id="modal-impossible-success" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 transition duration-300 opacity-0 pointer-events-none">
+        <div class="bg-[#0f0822] border-2 border-amber-500 rounded-2xl w-11/12 max-w-md p-6 text-center shadow-2xl">
+            <h2 class="text-2xl font-black text-amber-400 mb-2">🎉 זיהוי מעולה! זה אכן בלתי אפשרי!</h2>
+            <p class="text-[10px] text-gray-400 mb-4">אתגר 6: הוכחה תיאורטית של תכונות התור.</p>
+            
+            <div class="text-right text-xs text-gray-300 space-y-3 leading-relaxed mb-6">
+                <p>הוכחתם הבנה פדגוגית מעולה של תור! <strong>מדוע זה בלתי אפשרי?</strong></p>
+                <p>מבנה נתונים מסוג <strong>תור (Queue)</strong> שומר על סדר האיברים שנכנסו אליו (סדר מקורי - FIFO). כאשר קרון נכנס לתור, הוא יוצא בדיוק באותו הסדר. לכן, ללא מחסנית נוספת, <strong>בלתי אפשרי לשנות את הסדר היחסי של הקרונות באמצעות תור בלבד!</strong></p>
+                <p>לעומת זאת, <strong>מחסנית (Stack)</strong> הופכת את סדר האיברים לחלוטין בכל פעולת Push ו-Pop רצופות, מה שמאפשר שינויי סדר מגוונים.</p>
+            </div>
+
+            <button id="btn-close-impossible" class="w-full bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-extrabold py-2.5 rounded-lg shadow-lg transition">
+                המשך לפאנל הראשי
+            </button>
+        </div>
+    </div>
+
+    <!-- Sound Synthesizer Node and Game Engine -->
+    <script>
+        /**
+         * ========================================================
+         * Synthesizer Sound Engine for retro-modern clanks & chugs
+         * ========================================================
+         */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+                this.masterVolume = null;
+            }
+
+            init() {
+                if (this.ctx) return;
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterVolume = this.ctx.createGain();
+                    this.masterVolume.gain.setValueAtTime(0.25, this.ctx.currentTime);
+                    this.masterVolume.connect(this.ctx.destination);
+                } catch (e) {
+                    console.error("Web Audio Context initialized failed.", e);
+                }
+            }
+
+            resumeContext() {
+                this.init();
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            setMuted(muted) {
+                this.muted = muted;
+                if (this.masterVolume) {
+                    this.masterVolume.gain.setValueAtTime(muted ? 0 : 0.25, this.ctx ? this.ctx.currentTime : 0);
+                }
+            }
+
+            playSteam() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                // Train steam / brake release sound
+                const bufferSize = this.ctx.sampleRate * 0.3;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1000, this.ctx.currentTime);
+                filter.frequency.exponentialRampToValueAtTime(10, this.ctx.currentTime + 0.3);
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.3);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.masterVolume);
+                noise.start();
+            }
+
+            playClank() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                // High frequency iron metal clash
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(250, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(80, this.ctx.currentTime + 0.15);
+                osc.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.5, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.15);
+            }
+
+            playError() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                // Deep clash sound of derail
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc1.type = 'sawtooth';
+                osc2.type = 'sawtooth';
+                osc1.frequency.setValueAtTime(110, this.ctx.currentTime);
+                osc2.frequency.setValueAtTime(115, this.ctx.currentTime);
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.masterVolume);
+                gain.gain.setValueAtTime(0.8, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.4);
+                osc1.start();
+                osc2.start();
+                osc1.stop(this.ctx.currentTime + 0.4);
+                osc2.stop(this.ctx.currentTime + 0.4);
+            }
+
+            playSuccess() {
+                this.resumeContext();
+                if (!this.ctx || this.muted) return;
+                // Short bright major pentatonic arpeggio
+                const notes = [261.63, 329.63, 392.00, 523.25];
+                const now = this.ctx.currentTime;
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                    osc.connect(gain);
+                    gain.connect(this.masterVolume);
+                    gain.gain.setValueAtTime(0.3, now + idx * 0.08);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.2);
+                    osc.start(now + idx * 0.08);
+                    osc.stop(now + idx * 0.08 + 0.2);
+                });
+            }
+        }
+        const audio = new SoundEngine();
+
+        /**
+         * ========================================================
+         * Levels Configuration & Explanations
+         * ========================================================
+         */
+        const gameLevels = [
+            {
+                id: 1,
+                name: "חימום 1: היפוך פשוט",
+                desc: "הפכו את סדר הרכבת לחלוטין מ-ABC ל-CBA בעזרת שימוש חכם במחסנית בלבד (LIFO).",
+                explanation: "למדתם מצוין כיצד מחסנית הופכת סדרה של איברים! האיבר האחרון שנכנס (C) הוא הראשון שנשלף החוצה (pop) ולכן הסדרה התהפכה מ-ABC ל-CBA.",
+                input: ['A', 'B', 'C'],
+                target: ['C', 'B', 'A'],
+                allowStack: true,
+                allowQueue: false,
+                isImpossible: false,
+                points: 100
+            },
+            {
+                id: 2,
+                name: "חימום 2: השהיית תור",
+                desc: "העבירו את הקרונות בדיוק באותו הסדר המקורי (A, B, C) אל היציאה תוך שימוש בתור בלבד.",
+                explanation: "התור פועל בשיטת FIFO (ראשון נכנס, ראשון יוצא). שמרנו על הסדר המקורי של הקרונות בדיוק כפי שהם הגיעו מהקלט באמצעות פקודות insert ו-remove.",
+                input: ['A', 'B', 'C'],
+                target: ['A', 'B', 'C'],
+                allowStack: false,
+                allowQueue: true,
+                isImpossible: false,
+                points: 100
+            },
+            {
+                id: 3,
+                name: "רמה בינונית: מיון כפול",
+                desc: "סדרו את הקרונות כזוגות הפוכים (B, A, D, C) באמצעות הכנסה ושליפה מתוזמנת מהמחסנית.",
+                explanation: "באמצעות שליחת הקרונות למחסנית בקבוצות של שניים, בכל פעם ביצענו היפוך קטן ויצרנו זוגות הפוכים בהצלחה בקוד!",
+                input: ['A', 'B', 'C', 'D'],
+                target: ['B', 'A', 'D', 'C'],
+                allowStack: true,
+                allowQueue: false,
+                isImpossible: false,
+                points: 150
+            },
+            {
+                id: 4,
+                name: "שלב משולב: מחסנית ותור",
+                desc: "שלבו כוחות: חלק מהקרונות צריכים לשמור על סדרם המקורי וחלקם צריכים להתהפך.",
+                explanation: "פיצול אלגוריתמי מדהים! השתמשתם בתור (insert/remove) כדי לשמר את החלקים שרצינו בסדר המקורי, ובמחסנית (push/pop) כדי לבצע את ההיפוך הזמני.",
+                input: ['A', 'B', 'C', 'D'],
+                target: ['B', 'A', 'C', 'D'],
+                allowStack: true,
+                allowQueue: true,
+                isImpossible: false,
+                points: 200
+            },
+            {
+                id: 5,
+                name: "אתגר הפיצול המושלם",
+                desc: "פצלו את הרכבת ל- [C, B, A, D, E] - חלקה הראשון הפוך וחלקה השני בסדר המקורי.",
+                explanation: "עבודה אלגוריתמית נהדרת! שלחתם את הקרונות הראשונים למחסנית כדי להפוך אותם (LIFO), ואת הקרונות האחרונים לתור כדי לשמור על סדרם המקורי (FIFO).",
+                input: ['A', 'B', 'C', 'D', 'E'],
+                target: ['C', 'B', 'A', 'D', 'E'],
+                allowStack: true,
+                allowQueue: true,
+                isImpossible: false,
+                points: 200
+            },
+            {
+                id: 6,
+                name: "שזירת קרונות מתקדמת",
+                desc: "אתגר קשה במיוחד! סדרו את חמישיית הקרונות בסדר מורכב: [B, D, C, A, E] באמצעות שילוב אסטרטגי.",
+                explanation: "פיצוח מזהיר! שלחתם את A לתור, את C למחסנית, וסללתם את הדרך ל-B ו-D לצאת ישירות, לפני שחילצתם את השאר בסדר מדויק.",
+                input: ['A', 'B', 'C', 'D', 'E'],
+                target: ['B', 'D', 'C', 'A', 'E'],
+                allowStack: true,
+                allowQueue: true,
+                isImpossible: false,
+                points: 300
+            },
+            {
+                id: 7,
+                name: "אתגר המיון הגדול",
+                desc: "הרכיבו את הסדר המבוקש [C, A, B, D] בעזרת פקודות משולבות למחסנית ולתור בו זמנית.",
+                explanation: "מצוין! ניתוח אלגוריתמי עמוק. שלחתם את הקרון הראשון לתור, את הבאים למחסנית, והרכבתם את הפאזל בצורה אופטימלית.",
+                input: ['A', 'B', 'C', 'D'],
+                target: ['C', 'A', 'B', 'D'],
+                allowStack: true,
+                allowQueue: true,
+                isImpossible: false,
+                points: 250
+            },
+            {
+                id: 8,
+                name: "האתגר הבלתי אפשרי!",
+                desc: "נסו להפוך את סדר הקרונות ל- [B, C, A] כאשר מותר לכם להשתמש ב*תור בלבד*.",
+                explanation: "הוכחה פדגוגית מרהיבה! תור אינו מסוגל לשנות את סדר האיברים היחסי בשום צורה. המחסנית חיונית למשימה הזו.",
+                input: ['A', 'B', 'C'],
+                target: ['B', 'C', 'A'],
+                allowStack: false,
+                allowQueue: true,
+                isImpossible: true,
+                points: 300
+            }
+        ];
+
+        // Colors for train cars
+        const colorPalette = {
+            'A': { bg: 'from-pink-500 to-rose-600', text: 'text-pink-100', glow: 'shadow-pink-500/50' },
+            'B': { bg: 'from-purple-500 to-indigo-600', text: 'text-purple-100', glow: 'shadow-purple-500/50' },
+            'C': { bg: 'from-cyan-500 to-blue-600', text: 'text-cyan-100', glow: 'shadow-cyan-500/50' },
+            'D': { bg: 'from-amber-500 to-yellow-600', text: 'text-amber-100', glow: 'shadow-amber-500/50' },
+            'E': { bg: 'from-emerald-500 to-teal-600', text: 'text-emerald-100', glow: 'shadow-emerald-500/50' },
+            'F': { bg: 'from-orange-500 to-red-600', text: 'text-orange-100', glow: 'shadow-orange-500/50' }
+        };
+
+        function getCarColors(label) {
+            return colorPalette[label] || { bg: 'from-slate-500 to-slate-600', text: 'text-slate-100', glow: 'shadow-slate-500/50' };
+        }
+
+        /**
+         * ========================================================
+         * GameEngine class managing tracks state and operations
+         * ========================================================
+         */
+        class TrainStationGame {
+            constructor() {
+                this.totalScore = 0;
+                this.errorsCount = 0;
+                this.stepsCount = 0;
+                this.currentLevelIndex = 0;
+                
+                // Track states
+                this.inputTrack = [];
+                this.stackTrack = [];
+                this.queueTrack = [];
+                this.outputTrack = [];
+                this.targetOutput = [];
+                
+                this.selectedRoute = 'stack';
+                this.sandboxMode = false;
+                
+                this.init();
+            }
+
+            init() {
+                this.buildLevelsMenu();
+                this.loadLevel(0);
+                this.updateUi();
+                
+                this.updateSwitchesUi();
+                this.calculatePaths();
+                window.addEventListener('resize', () => this.calculatePaths());
+            }
+
+            buildLevelsMenu() {
+                const list = document.getElementById('level-list');
+                list.innerHTML = '';
+                gameLevels.forEach((lvl, idx) => {
+                    const btn = document.createElement('button');
+                    // Fully wrapping layout (no truncates, whitespace-normal to ensure all text fits)
+                    btn.className = `w-full text-right p-3 rounded-lg border text-xs font-semibold flex flex-col gap-1.5 transition duration-200 ${
+                        idx === this.currentLevelIndex 
+                        ? 'bg-purple-950/40 border-purple-500/60 text-purple-300 shadow-[0_0_8px_rgba(168,85,247,0.15)]' 
+                        : 'bg-white/5 border-white/5 text-gray-400 hover:bg-white/10 hover:border-white/10'
+                    }`;
+                    btn.onclick = () => {
+                        this.sandboxMode = false;
+                        this.currentLevelIndex = idx;
+                        this.loadLevel(idx);
+                        this.buildLevelsMenu();
+                    };
+                    
+                    const titleLine = document.createElement('div');
+                    titleLine.className = "flex justify-between w-full items-center font-bold";
+                    titleLine.innerHTML = `<span>${lvl.name}</span> <span class="text-[10px] text-amber-500 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">${lvl.points} נק'</span>`;
+                    
+                    const descLine = document.createElement('p');
+                    // No truncate, allowing natural wrapping and block design
+                    descLine.className = "text-[11px] text-gray-400 font-normal leading-relaxed whitespace-normal break-words w-full";
+                    descLine.textContent = lvl.desc;
+
+                    btn.appendChild(titleLine);
+                    btn.appendChild(descLine);
+                    list.appendChild(btn);
+                });
+            }
+
+            loadLevel(index) {
+                const lvl = gameLevels[index];
+                document.getElementById('ui-mode-badge').textContent = "שלב למידה";
+                
+                this.errorsCount = 0;
+                this.stepsCount = 0;
+                
+                this.inputTrack = lvl.input.map((val, i) => ({ id: `car-${i}-${Date.now()}`, label: val }));
+                this.targetOutput = [...lvl.target];
+                this.stackTrack = [];
+                this.queueTrack = [];
+                this.outputTrack = [];
+                
+                document.getElementById('btn-dispatch').disabled = false;
+                document.getElementById('btn-pop').disabled = !lvl.allowStack;
+                document.getElementById('btn-dequeue').disabled = !lvl.allowQueue;
+                
+                const impBtn = document.getElementById('btn-impossible');
+                if (lvl.isImpossible) {
+                    impBtn.classList.remove('hidden');
+                } else {
+                    impBtn.classList.add('hidden');
+                }
+
+                if (lvl.allowStack && !lvl.allowQueue) {
+                    this.selectRoute('stack');
+                } else if (!lvl.allowStack && lvl.allowQueue) {
+                    this.selectRoute('queue');
+                } else {
+                    this.selectRoute('stack');
+                }
+
+                this.clearJavaTerminal();
+                this.renderTracks();
+                this.updateUi();
+                this.showToast(`שלב טעון: ${lvl.name}`);
+            }
+
+            loadSandbox(inputList, targetList, allowStack, allowQueue) {
+                this.sandboxMode = true;
+                document.getElementById('ui-mode-badge').textContent = "Sandbox חופשי";
+                this.errorsCount = 0;
+                this.stepsCount = 0;
+                
+                this.inputTrack = inputList.map((val, i) => ({ id: `sandbox-car-${i}`, label: val }));
+                this.targetOutput = [...targetList];
+                this.stackTrack = [];
+                this.queueTrack = [];
+                this.outputTrack = [];
+                
+                document.getElementById('btn-dispatch').disabled = false;
+                document.getElementById('btn-pop').disabled = !allowStack;
+                document.getElementById('btn-dequeue').disabled = !allowQueue;
+                document.getElementById('btn-impossible').classList.add('hidden');
+                
+                this.selectRoute(allowStack ? 'stack' : 'queue');
+                this.clearJavaTerminal();
+                this.renderTracks();
+                this.updateUi();
+                this.showToast("שלב מותאם אישית הופעל בהצלחה!");
+            }
+
+            selectRoute(route) {
+                const currentLvl = this.sandboxMode ? null : gameLevels[this.currentLevelIndex];
+                if (currentLvl) {
+                    if (route === 'stack' && !currentLvl.allowStack) return;
+                    if (route === 'queue' && !currentLvl.allowQueue) return;
+                }
+
+                this.selectedRoute = route;
+                audio.playClank();
+                this.updateSwitchesUi();
+                this.calculatePaths();
+            }
+
+            updateSwitchesUi() {
+                const routes = ['stack', 'queue', 'output'];
+                routes.forEach(r => {
+                    const btn = document.getElementById(`switch-btn-${r}`);
+                    if (this.selectedRoute === r) {
+                        btn.className = `text-[10px] font-bold border py-1 px-1.5 rounded transition ${
+                            r === 'stack' ? 'bg-purple-900 border-purple-500 text-purple-100 shadow-[0_0_10px_rgba(168,85,247,0.4)]' :
+                            r === 'queue' ? 'bg-cyan-900 border-cyan-500 text-cyan-100 shadow-[0_0_10px_rgba(6,182,212,0.4)]' :
+                            'bg-emerald-900 border-emerald-500 text-emerald-100 shadow-[0_0_10px_rgba(16,185,129,0.4)]'
+                        }`;
+                    } else {
+                        btn.className = `text-[10px] font-bold border bg-black/40 text-gray-500 py-1 px-1.5 rounded transition hover:text-white ${
+                            r === 'stack' ? 'border-purple-950/50 hover:bg-purple-950/20' :
+                            r === 'queue' ? 'border-cyan-950/50 hover:bg-cyan-950/20' :
+                            'border-emerald-950/50 hover:bg-emerald-950/20'
+                        }`;
+                    }
+                });
+            }
+
+            calculatePaths() {
+                const switchStackBtn = document.getElementById('switch-btn-stack');
+                const switchQueueBtn = document.getElementById('switch-btn-queue');
+                const switchOutputBtn = document.getElementById('switch-btn-output');
+                
+                const stackTrack = document.getElementById('visual-stack-track');
+                const queueTrack = document.getElementById('visual-queue-track');
+                const outputTrack = document.getElementById('visual-output-track');
+                const inputTrack = document.getElementById('visual-input-track');
+                
+                if (!switchStackBtn || !stackTrack || !queueTrack || !outputTrack || !inputTrack) return;
+                
+                const yardRect = document.getElementById('train-yard').getBoundingClientRect();
+                
+                const getCenter = (el) => {
+                    const rect = el.getBoundingClientRect();
+                    return {
+                        x: rect.left + rect.width / 2 - yardRect.left,
+                        y: rect.top + rect.height / 2 - yardRect.top
+                    };
+                };
+
+                const inputCenter = getCenter(inputTrack);
+                const outputCenter = getCenter(outputTrack);
+                const stackCenter = getCenter(stackTrack);
+                const queueCenter = getCenter(queueTrack);
+
+                const pStack = document.getElementById('path-stack');
+                const pQueue = document.getElementById('path-queue');
+                const pOutput = document.getElementById('path-output');
+
+                pStack.setAttribute('d', `M ${inputCenter.x} ${inputCenter.y} Q ${inputCenter.x + 80} ${inputCenter.y - 40}, ${stackCenter.x} ${stackCenter.y + 40}`);
+                pQueue.setAttribute('d', `M ${inputCenter.x} ${inputCenter.y} Q ${inputCenter.x + 80} ${inputCenter.y + 40}, ${queueCenter.x - 100} ${queueCenter.y}`);
+                pOutput.setAttribute('d', `M ${inputCenter.x} ${inputCenter.y} L ${outputCenter.x} ${outputCenter.y}`);
+
+                pStack.setAttribute('stroke', this.selectedRoute === 'stack' ? 'var(--primary)' : 'rgba(168, 85, 247, 0.15)');
+                pQueue.setAttribute('stroke', this.selectedRoute === 'queue' ? 'var(--secondary)' : 'rgba(6, 182, 212, 0.15)');
+                pOutput.setAttribute('stroke', this.selectedRoute === 'output' ? 'var(--success)' : 'rgba(16, 185, 129, 0.15)');
+                
+                pStack.setAttribute('filter', this.selectedRoute === 'stack' ? 'url(#glow)' : '');
+                pQueue.setAttribute('filter', this.selectedRoute === 'queue' ? 'url(#glow)' : '');
+                pOutput.setAttribute('filter', this.selectedRoute === 'output' ? 'url(#glow)' : '');
+            }
+
+            dispatchCar() {
+                if (this.inputTrack.length === 0) {
+                    this.showToast("מסילת הקלט ריקה!", "warning");
+                    return;
+                }
+
+                this.stepsCount++;
+                audio.playSteam();
+                
+                const car = this.inputTrack.shift();
+
+                if (this.selectedRoute === 'stack') {
+                    this.stackTrack.push(car);
+                    this.showToast(`קרון ${car.label} נכנס למחסנית (Push)`);
+                    
+                    // Live Java Console Output Push
+                    this.printJavaCommand(`stack.<span class="text-purple-400">push</span>('<span class="text-green-400">${car.label}</span>');`, `קרון '${car.label}' נכנס למחסנית (LIFO)`);
+                } else if (this.selectedRoute === 'queue') {
+                    this.queueTrack.push(car);
+                    this.showToast(`קרון ${car.label} נכנס לתור (Insert)`);
+                    
+                    // Live Java Console Output Insert
+                    this.printJavaCommand(`queue.<span class="text-cyan-400">insert</span>('<span class="text-green-400">${car.label}</span>');`, `קרון '${car.label}' נכנס לתור (FIFO)`);
+                } else {
+                    this.outputTrack.push(car);
+                    this.showToast(`קרון ${car.label} עבר ישירות ליציאה`);
+                    
+                    // Live Java Console Output Direct Exit representation
+                    this.printJavaCommand(`<span class="text-amber-400">System</span>.out.<span class="text-yellow-300">println</span>('<span class="text-green-400">${car.label}</span>');`, `מעבר קרון '${car.label}' ישירות למסילת היציאה`);
+                    this.validateArrival(car);
+                }
+
+                this.renderTracks();
+                this.updateUi();
+            }
+
+            popStack() {
+                if (this.stackTrack.length === 0) {
+                    this.showToast("המחסנית ריקה!", "warning");
+                    return;
+                }
+
+                this.stepsCount++;
+                audio.playSteam();
+
+                const car = this.stackTrack.pop();
+                this.outputTrack.push(car);
+                
+                this.showToast(`קרון ${car.label} נשלף מהמחסנית (Pop) ליציאה`);
+                
+                // Live Java Console Output Pop
+                this.printJavaCommand(`<span class="text-cyan-400">char</span> item = stack.<span class="text-purple-400">pop</span>();`, `שליפת הקרון האחרון שנכנס ('${car.label}') מראש המחסנית`);
+                
+                this.renderTracks();
+                this.updateUi();
+                this.validateArrival(car);
+            }
+
+            dequeueQueue() {
+                if (this.queueTrack.length === 0) {
+                    this.showToast("התור ריק!", "warning");
+                    return;
+                }
+
+                this.stepsCount++;
+                audio.playSteam();
+
+                const car = this.queueTrack.shift();
+                this.outputTrack.push(car);
+                
+                this.showToast(`קרון ${car.label} יצא מהתור (Remove) ליציאה`);
+                
+                // Live Java Console Output Remove
+                this.printJavaCommand(`<span class="text-cyan-400">char</span> item = queue.<span class="text-cyan-400">remove</span>();`, `שליפת הקרון הוותיק ביותר ('${car.label}') מתחילת התור`);
+                
+                this.renderTracks();
+                this.updateUi();
+                this.validateArrival(car);
+            }
+
+            clearJavaTerminal() {
+                const log = document.getElementById('java-terminal-log');
+                if (log) {
+                    log.innerHTML = `<span class="text-gray-500">// הקונסולה מאופשרת. המתינו לפעולה שלכם...</span>`;
+                }
+            }
+
+            printJavaCommand(codeLine, comment) {
+                const log = document.getElementById('java-terminal-log');
+                if (!log) return;
+                
+                // Remove the waiting placeholder line on first active output
+                if (log.innerHTML.includes("המתינו לפעולה")) {
+                    log.innerHTML = '';
+                }
+
+                const lineDiv = document.createElement('div');
+                lineDiv.className = "py-1 border-b border-white/5 last:border-none animate-fade-in text-left";
+                lineDiv.style.direction = "ltr";
+                lineDiv.innerHTML = `${codeLine} <span class="text-gray-500 block sm:inline sm:mr-3">// ${comment}</span>`;
+                
+                log.appendChild(lineDiv);
+                log.scrollTop = log.scrollHeight; // Auto scrolls console to bottom on commands
+            }
+
+            validateArrival(car) {
+                const index = this.outputTrack.length - 1;
+                const expectedLabel = this.targetOutput[index];
+
+                if (car.label !== expectedLabel) {
+                    this.errorsCount++;
+                    audio.playError();
+                    this.triggerDerailAnimation(car.id);
+                    this.showToast(`תאונת רכבת! קרון ${car.label} אינו תואם ליעד המבוקש (${expectedLabel})`, "danger");
+                    
+                    // Console warning block
+                    this.printJavaCommand(`<span class="text-red-500">System</span>.err.<span class="text-red-400">println</span>(<span class="text-red-400">"COLLISION_ERROR"</span>);`, `שגיאת סדר! הקרון שהתקבל '${car.label}' לא מתאים לצפי של '${expectedLabel}'`);
+                    this.updateUi();
+                } else {
+                    audio.playClank();
+                    
+                    if (this.outputTrack.length === this.targetOutput.length) {
+                        this.triggerLevelSuccess();
+                    }
+                }
+            }
+
+            triggerDerailAnimation(carDomId) {
+                const arena = document.getElementById('train-yard');
+                arena.classList.add('derail-shake');
+                setTimeout(() => arena.classList.remove('derail-shake'), 600);
+            }
+
+            declareImpossible() {
+                const lvl = gameLevels[this.currentLevelIndex];
+                if (lvl.isImpossible) {
+                    audio.playSuccess();
+                    this.totalScore += lvl.points;
+                    this.updateUi();
+                    
+                    const modal = document.getElementById('modal-impossible-success');
+                    modal.classList.remove('opacity-0', 'pointer-events-none');
+                } else {
+                    this.errorsCount++;
+                    audio.playError();
+                    this.showToast("טעות! שלב זה פתיר לחלוטין. נסה שוב!", "danger");
+                    this.updateUi();
+                }
+            }
+
+            triggerLevelSuccess() {
+                audio.playSuccess();
+                
+                const lvl = this.sandboxMode ? null : gameLevels[this.currentLevelIndex];
+                const points = lvl ? lvl.points : 100;
+                
+                const errorPenalty = this.errorsCount * 25;
+                const speedBonus = Math.max(10, 50 - this.stepsCount * 2);
+                const finalReward = Math.max(20, points - errorPenalty + speedBonus);
+                
+                this.totalScore += finalReward;
+                
+                const currentBest = parseInt(localStorage.getItem('ts_best_score') || '0');
+                if (this.totalScore > currentBest) {
+                    localStorage.setItem('ts_best_score', this.totalScore);
+                }
+
+                this.updateUi();
+                
+                document.getElementById('win-level-title').textContent = this.sandboxMode 
+                    ? "השלב החופשי שהגדרתם פוענח והורכב!" 
+                    : `${lvl.name} הושלם בהצלחה.`;
+                
+                document.getElementById('win-score-bonus').textContent = `+${finalReward}`;
+                document.getElementById('win-steps').textContent = this.stepsCount;
+                document.getElementById('win-errors').textContent = this.errorsCount;
+                
+                document.getElementById('win-explanation').textContent = this.sandboxMode
+                    ? "סיימתם בהצלחה לנתב את כל הקרונות שהרכבתם במצב ה-Sandbox שלכם! עבודה מצוינת."
+                    : lvl.explanation;
+
+                document.getElementById('modal-win').classList.remove('opacity-0', 'pointer-events-none');
+            }
+
+            resetLevel() {
+                if (this.sandboxMode) {
+                    const customInput = document.getElementById('input-custom-input').value.toUpperCase().split(',').map(s => s.trim()).filter(s => s);
+                    const customTarget = document.getElementById('input-custom-target').value.toUpperCase().split(',').map(s => s.trim()).filter(s => s);
+                    const allowStack = document.getElementById('checkbox-allow-stack').checked;
+                    const allowQueue = document.getElementById('checkbox-allow-queue').checked;
+                    this.loadSandbox(customInput, customTarget, allowStack, allowQueue);
+                } else {
+                    this.loadLevel(this.currentLevelIndex);
+                }
+            }
+
+            nextLevel() {
+                document.getElementById('modal-win').classList.add('opacity-0', 'pointer-events-none');
+                if (this.currentLevelIndex < gameLevels.length - 1) {
+                    this.currentLevelIndex++;
+                    this.loadLevel(this.currentLevelIndex);
+                    this.buildLevelsMenu();
+                } else {
+                    this.showToast("כל הכבוד! השלמתם את כל שלבי הלימוד של רכבות המחסנית והתור!", "success");
+                    this.sandboxMode = true;
+                    this.openSandboxModal();
+                }
+            }
+
+            openSandboxModal() {
+                document.getElementById('modal-sandbox').classList.remove('opacity-0', 'pointer-events-none');
+            }
+
+            closeSandboxModal(launch) {
+                document.getElementById('modal-sandbox').classList.add('opacity-0', 'pointer-events-none');
+                if (launch) {
+                    const inputVal = document.getElementById('input-custom-input').value.toUpperCase().split(',').map(s => s.trim()).filter(s => s);
+                    const targetVal = document.getElementById('input-custom-target').value.toUpperCase().split(',').map(s => s.trim()).filter(s => s);
+                    const allowStack = document.getElementById('checkbox-allow-stack').checked;
+                    const allowQueue = document.getElementById('checkbox-allow-queue').checked;
+
+                    if (inputVal.length === 0 || targetVal.length === 0) {
+                        this.showToast("נא להזין קרונות ויעד חוקיים!", "danger");
+                        return;
+                    }
+                    if (!allowStack && !allowQueue) {
+                        this.showToast("חובה להרשות לפחות מסילת עזר אחת (מחסנית או תור)!", "danger");
+                        return;
+                    }
+
+                    this.loadSandbox(inputVal, targetVal, allowStack, allowQueue);
+                }
+            }
+
+            renderTracks() {
+                const renderContainer = (containerEl, list, alignClass = 'justify-start') => {
+                    containerEl.innerHTML = '';
+                    list.forEach(car => {
+                        const colors = getCarColors(car.label);
+                        const carDiv = document.createElement('div');
+                        carDiv.id = car.id;
+                        carDiv.className = `w-10 h-8 rounded bg-gradient-to-tr ${colors.bg} ${colors.text} flex items-center justify-center font-extrabold shadow-lg ${colors.glow} border border-white/10 text-xs transition-all duration-500 relative`;
+                        carDiv.textContent = car.label;
+                        
+                        const wheelLeft = document.createElement('div');
+                        wheelLeft.className = "absolute -bottom-1 left-1.5 w-2.5 h-2.5 rounded-full bg-black border border-gray-600";
+                        const wheelRight = document.createElement('div');
+                        wheelRight.className = "absolute -bottom-1 right-1.5 w-2.5 h-2.5 rounded-full bg-black border border-gray-600";
+                        carDiv.appendChild(wheelLeft);
+                        carDiv.appendChild(wheelRight);
+
+                        containerEl.appendChild(carDiv);
+                    });
+                };
+
+                renderContainer(document.getElementById('visual-input-track'), this.inputTrack, 'justify-end');
+                renderContainer(document.getElementById('visual-stack-track'), this.stackTrack);
+                renderContainer(document.getElementById('visual-queue-track'), this.queueTrack);
+                renderContainer(document.getElementById('visual-output-track'), this.outputTrack);
+
+                const targetContainer = document.getElementById('target-train-container');
+                targetContainer.innerHTML = '';
+                this.targetOutput.forEach((label, idx) => {
+                    const colors = getCarColors(label);
+                    const indicator = document.createElement('div');
+                    const isArrived = idx < this.outputTrack.length;
+                    
+                    indicator.className = `w-7 h-7 rounded flex items-center justify-center text-[10px] font-black border transition duration-300 ${
+                        isArrived 
+                        ? 'bg-emerald-950/40 border-emerald-500 text-emerald-400 opacity-30 line-through' 
+                        : `bg-gradient-to-tr ${colors.bg} ${colors.text} border-transparent ${colors.glow}`
+                    }`;
+                    indicator.textContent = label;
+                    targetContainer.appendChild(indicator);
+                });
+            }
+
+            updateUi() {
+                document.getElementById('ui-total-score').textContent = this.totalScore;
+                document.getElementById('ui-errors').textContent = this.errorsCount;
+                document.getElementById('ui-steps').textContent = this.stepsCount;
+                
+                const best = localStorage.getItem('ts_best_score') || '0';
+                document.getElementById('ui-best-score').textContent = best;
+            }
+
+            showToast(message, type = '') {
+                let toastContainer = document.getElementById('toast-container');
+                if (!toastContainer) {
+                    toastContainer = document.createElement('div');
+                    toastContainer.id = 'toast-container';
+                    toastContainer.className = "fixed bottom-5 right-5 flex flex-col gap-2 z-[100] pointer-events-none";
+                    document.body.appendChild(toastContainer);
+                }
+
+                const toast = document.createElement('div');
+                toast.className = "bg-[#10072b]/95 border text-xs font-semibold px-4 py-2.5 rounded-lg shadow-xl flex items-center gap-2 transform translate-x-full transition duration-300 pointer-events-auto min-w-[200px]";
+                
+                let icon = 'ℹ️';
+                if (type === 'success') {
+                    icon = '✅';
+                    toast.className += ' border-emerald-500/30 text-emerald-300';
+                } else if (type === 'warning') {
+                    icon = '⚠️';
+                    toast.className += ' border-amber-500/30 text-amber-300';
+                } else if (type === 'danger') {
+                    icon = '💥';
+                    toast.className += ' border-rose-500/30 text-rose-300';
+                } else {
+                    toast.className += ' border-purple-500/30 text-purple-300';
+                }
+
+                toast.innerHTML = `<span>${icon}</span> <span>${message}</span>`;
+                toastContainer.appendChild(toast);
+                
+                setTimeout(() => toast.classList.remove('translate-x-full'), 50);
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3500);
+            }
+        }
+
+        // Initialize Game
+        const game = new TrainStationGame();
+
+        // Tutorial Actions
+        document.getElementById('btn-tutorial').addEventListener('click', () => {
+            document.getElementById('modal-welcome').classList.remove('opacity-0', 'pointer-events-none');
+        });
+        document.getElementById('btn-close-welcome').addEventListener('click', () => {
+            document.getElementById('modal-welcome').classList.add('opacity-0', 'pointer-events-none');
+            audio.resumeContext();
+        });
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('modal-welcome').classList.remove('opacity-0', 'pointer-events-none');
+            }, 300);
+        });
+
+        // Next Level Button binding
+        document.getElementById('btn-next-level').addEventListener('click', () => game.nextLevel());
+
+        // Custom Sandbox Level Button binding
+        document.getElementById('btn-custom-sandbox').addEventListener('click', () => game.openSandboxModal());
+        document.getElementById('btn-start-sandbox').addEventListener('click', () => game.closeSandboxModal(true));
+
+        // Close impossible level button
+        document.getElementById('btn-close-impossible').addEventListener('click', () => {
+            document.getElementById('modal-impossible-success').classList.add('opacity-0', 'pointer-events-none');
+            game.nextLevel();
+        });
+
+        // Sound Engine mute trigger
+        let isMuted = false;
+        document.getElementById('btn-sound').addEventListener('click', () => {
+            isMuted = !isMuted;
+            audio.setMuted(isMuted);
+            const soundIcon = document.getElementById('sound-icon');
+            if (isMuted) {
+                soundIcon.innerHTML = `
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                `;
+                soundIcon.setAttribute('class', 'text-gray-500');
+                game.showToast("השמע מושתק", "warning");
+            } else {
+                soundIcon.innerHTML = `
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                `;
+                soundIcon.setAttribute('class', 'text-cyan-400');
+                game.showToast("השמע פעיל", "success");
+            }
+        });
+
+    </script>
+</body>
+</html>

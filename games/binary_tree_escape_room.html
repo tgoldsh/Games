@@ -1,0 +1,539 @@
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800&family=Heebo:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Heebo', var(--font-sans), sans-serif;
+    background: transparent;
+    direction: rtl;
+  }
+  #game { padding: 1rem 0; min-height: 600px; direction: rtl; }
+
+  .room {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    border-radius: 16px;
+    padding: 24px;
+    color: #e0e0ff;
+    border: 2px solid #534AB7;
+    position: relative;
+    overflow: hidden;
+    direction: rtl;
+    text-align: right;
+  }
+  .room::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, #534AB720 0%, transparent 50%),
+                radial-gradient(circle at 20% 80%, #1D9E7515 0%, transparent 50%);
+    pointer-events: none;
+    animation: ambientShift 6s ease-in-out infinite alternate;
+  }
+
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; flex-wrap: wrap; gap: 8px;
+  }
+  .room-badge {
+    background: #534AB7; color: #EEEDFE;
+    padding: 7px 18px; border-radius: 20px;
+    font-size: 14px; font-weight: 600; letter-spacing: 0.3px;
+    font-family: 'Rubik', sans-serif;
+  }
+  .hearts { font-size: 20px; letter-spacing: 4px; }
+  .score-badge {
+    background: #0F6E56; color: #E1F5EE;
+    padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;
+    font-family: 'Rubik', sans-serif;
+  }
+
+  .story-box {
+    background: rgba(83,74,183,0.15);
+    border: 1px solid #534AB780;
+    border-radius: 10px; padding: 14px 18px;
+    margin-bottom: 18px; font-size: 14.5px; line-height: 1.75;
+    color: #CECBF6; font-weight: 300;
+  }
+
+  .tree-svg { display: block; margin: 0 auto 18px; overflow: visible; }
+
+  .task-panel {
+    background: rgba(15,110,86,0.12);
+    border: 1px solid #1D9E7550;
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 16px;
+  }
+  .task-title {
+    font-size: 13px; font-weight: 700; color: #9FE1CB;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px;
+    font-family: 'Rubik', sans-serif;
+  }
+  .task-text { font-size: 14.5px; color: #E1F5EE; line-height: 1.75; font-weight: 400; }
+
+  .code-block {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid #534AB760;
+    border-radius: 8px; padding: 12px 14px;
+    font-family: 'Fira Code', var(--font-mono), monospace; font-size: 13px;
+    color: #AFA9EC; margin: 10px 0; line-height: 1.7;
+    white-space: pre; direction: ltr; text-align: left;
+  }
+
+  .answers { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .ans-btn {
+    background: rgba(83,74,183,0.2); border: 1.5px solid #534AB7;
+    color: #EEEDFE; padding: 10px 18px; border-radius: 8px;
+    font-size: 13.5px; cursor: pointer; transition: all 0.2s;
+    font-family: 'Fira Code', var(--font-mono), monospace;
+  }
+  .ans-btn:hover { background: #534AB7; transform: translateY(-2px); }
+  .ans-btn.correct { background: #1D9E75; border-color: #9FE1CB; animation: pop 0.4s ease; }
+  .ans-btn.wrong { background: #993C1D; border-color: #F0997B; animation: shake 0.4s ease; }
+
+  .input-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .code-input {
+    background: rgba(0,0,0,0.4); border: 1.5px solid #534AB760;
+    color: #EEEDFE; padding: 10px 14px; border-radius: 8px;
+    font-family: 'Fira Code', var(--font-mono), monospace; font-size: 14px; flex: 1; min-width: 180px;
+    outline: none; direction: ltr; text-align: center;
+  }
+  .code-input:focus { border-color: #7F77DD; }
+  .submit-btn {
+    background: #534AB7; border: none; color: #EEEDFE;
+    padding: 10px 20px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; font-weight: 600; transition: all 0.2s;
+    font-family: 'Rubik', sans-serif;
+  }
+  .submit-btn:hover { background: #7F77DD; transform: translateY(-2px); }
+
+  .feedback {
+    margin-top: 12px; padding: 10px 14px; border-radius: 8px;
+    font-size: 14px; display: none; font-weight: 400;
+  }
+  .feedback.show { display: block; animation: fadeIn 0.3s ease; }
+  .feedback.ok { background: rgba(29,158,117,0.2); border: 1px solid #1D9E75; color: #9FE1CB; }
+  .feedback.err { background: rgba(216,90,48,0.2); border: 1px solid #D85A30; color: #F5C4B3; }
+
+  .next-btn {
+    display: none; margin-top: 16px;
+    background: linear-gradient(135deg, #534AB7, #1D9E75);
+    border: none; color: white; padding: 12px 28px;
+    border-radius: 10px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.3s; width: 100%;
+    font-family: 'Rubik', sans-serif;
+  }
+  .next-btn.show { display: block; animation: fadeIn 0.5s ease; }
+  .next-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+  .victory {
+    text-align: center; padding: 40px 20px;
+  }
+  .victory h2 { font-size: 30px; color: #9FE1CB; margin-bottom: 12px; font-family: 'Rubik', sans-serif; font-weight: 700; }
+  .victory p { color: #CECBF6; font-size: 16px; line-height: 1.8; margin-bottom: 20px; font-weight: 300; }
+  .star { font-size: 48px; animation: spin 2s linear infinite; display: inline-block; }
+
+  .path-highlight { animation: glow 1.5s ease-in-out infinite alternate; }
+  .node-pulse { animation: pulse 1s ease-in-out infinite; }
+
+  /* --- Tree glow / blink animations --- */
+  .node-glow-purple {
+    animation: nodeBlinkPurple 1.8s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .node-glow-green {
+    animation: nodeBlinkGreen 1.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .line-glow {
+    animation: lineGlow 1.8s ease-in-out infinite;
+  }
+  .line-glow-active {
+    animation: lineGlowActive 1.2s ease-in-out infinite;
+  }
+  .tree-text {
+    font-family: 'Fira Code', monospace;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 4px #9FE1CB); }
+    to { filter: drop-shadow(0 0 12px #9FE1CB88); }
+  }
+  @keyframes pulse {
+    0%,100% { r: 22; }
+    50% { r: 25; }
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes ambientShift {
+    from { opacity: 0.6; }
+    to { opacity: 1; }
+  }
+  @keyframes nodeBlinkPurple {
+    0%, 100% {
+      filter: drop-shadow(0 0 2px #9F8FFF66) drop-shadow(0 0 0px #9F8FFF00);
+      stroke-opacity: 0.6;
+    }
+    50% {
+      filter: drop-shadow(0 0 10px #9F8FFFcc) drop-shadow(0 0 18px #534AB788);
+      stroke-opacity: 1;
+    }
+  }
+  @keyframes nodeBlinkGreen {
+    0%, 100% {
+      filter: drop-shadow(0 0 3px #9FE1CB77) drop-shadow(0 0 0px #1D9E7500);
+      stroke-opacity: 0.7;
+    }
+    50% {
+      filter: drop-shadow(0 0 14px #9FE1CBee) drop-shadow(0 0 24px #1D9E75aa);
+      stroke-opacity: 1;
+    }
+  }
+  @keyframes lineGlow {
+    0%, 100% { stroke-opacity: 0.35; }
+    50% { stroke-opacity: 0.7; }
+  }
+  @keyframes lineGlowActive {
+    0%, 100% {
+      stroke-opacity: 0.6;
+      filter: drop-shadow(0 0 2px #9FE1CB55);
+    }
+    50% {
+      stroke-opacity: 1;
+      filter: drop-shadow(0 0 8px #9FE1CBcc);
+    }
+  }
+  .room { animation: slideIn 0.4s ease; }
+</style>
+
+<h2 class="sr-only">חדר בריחה — אלגוריתמים בעצים בינאריים</h2>
+<div id="game" dir="rtl"></div>
+
+<script>
+const BinNode = class {
+  constructor(x, left=null, right=null) {
+    this.left = left;
+    this.value = x;
+    this.right = right;
+  }
+  getValue() { return this.value; }
+  setValue(x) { this.value = x; }
+  getLeft() { return this.left; }
+  getRight() { return this.right; }
+  setLeft(l) { this.left = l; }
+  setRight(r) { this.right = r; }
+  hasLeft() { return this.left !== null; }
+  hasRight() { return this.right !== null; }
+  toString() { return String(this.value); }
+};
+
+const state = { lives: 3, score: 0, stage: 0 };
+
+function buildTree1() {
+  const n4 = new BinNode(4);
+  const n6 = new BinNode(6);
+  const n2 = new BinNode(2, n4, n6);
+  const n9 = new BinNode(9);
+  const n7 = new BinNode(7, n9, null);
+  const n5 = new BinNode(5, n2, n7);
+  return n5;
+}
+
+function buildTree2() {
+  const n1 = new BinNode(1);
+  const n3 = new BinNode(3, n1, null);
+  const n8 = new BinNode(8);
+  const n10 = new BinNode(10, n8, null);
+  const n6 = new BinNode(6, n3, n10);
+  return n6;
+}
+
+function buildTree3() {
+  const nA = new BinNode('A');
+  const nC = new BinNode('C');
+  const nB = new BinNode('B', nA, nC);
+  const nF = new BinNode('F');
+  const nD = new BinNode('D', null, nF);
+  const nE = new BinNode('E', nB, nD);
+  return nE;
+}
+
+function svgNode(cx, cy, val, color, pulse=false, highlighted=false) {
+  const c = color || '#534AB7';
+  const tc = '#EEEDFE';
+  const glowClass = highlighted ? 'node-glow-green' : 'node-glow-purple';
+  const pulseClass = pulse ? ' node-pulse' : '';
+  return `<circle cx="${cx}" cy="${cy}" r="22" fill="${c}" stroke="${highlighted?'#9FE1CB':'#9F8FFF'}" stroke-width="2.5" class="${glowClass}${pulseClass}"/>
+<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="16" font-weight="600" fill="${tc}" class="tree-text">${val}</text>`;
+}
+function svgLine(x1,y1,x2,y2,color='#534AB7',dash='',highlighted=false) {
+  const lineClass = highlighted ? 'line-glow-active' : 'line-glow';
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="2.5" class="${lineClass}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+}
+
+function tree1SVG(highlight=[]) {
+  const hl = (v) => highlight.includes(v);
+  const lineHl = (a,b) => hl(a) && hl(b);
+  return `<svg class="tree-svg" viewBox="0 0 320 200" width="320" height="200">
+    ${svgLine(160,48,100,108,'#534AB7','',lineHl(5,2))}${svgLine(160,48,220,108,'#534AB7','',lineHl(5,7))}
+    ${svgLine(100,108,64,168,'#534AB7','',lineHl(2,4))}${svgLine(100,108,136,168,'#534AB7','',lineHl(2,6))}
+    ${svgLine(220,108,184,168,'#534AB7','',lineHl(7,9))}
+    ${svgNode(160,48,5,hl(5)?'#1D9E75':'#534AB7',false,hl(5))}
+    ${svgNode(100,108,2,hl(2)?'#1D9E75':'#534AB7',false,hl(2))}
+    ${svgNode(220,108,7,hl(7)?'#1D9E75':'#534AB7',false,hl(7))}
+    ${svgNode(64,168,4,hl(4)?'#1D9E75':'#534AB7',false,hl(4))}
+    ${svgNode(136,168,6,hl(6)?'#1D9E75':'#534AB7',false,hl(6))}
+    ${svgNode(184,168,9,hl(9)?'#1D9E75':'#534AB7',false,hl(9))}
+  </svg>`;
+}
+
+function tree2SVG(swapped=false) {
+  const root = buildTree2();
+  const lval = swapped ? root.getRight()?.getValue() : root.getLeft()?.getValue();
+  const rval = swapped ? root.getLeft()?.getValue() : root.getRight()?.getValue();
+  return `<svg class="tree-svg" viewBox="0 0 320 210" width="320" height="210">
+    ${svgLine(160,48,100,110)}${svgLine(160,48,220,110)}
+    ${svgLine(100,110,64,170)}
+    ${svgLine(220,110,184,170)}
+    ${svgNode(160,48,root.getValue(),'#534AB7')}
+    ${svgNode(100,110,lval,'#534AB7')}
+    ${svgNode(220,110,rval,'#534AB7')}
+    ${svgNode(64,170,root.getLeft()?.getLeft()?.getValue(),'#534AB7')}
+    ${svgNode(184,170,root.getRight()?.getLeft()?.getValue(),'#534AB7')}
+  </svg>`;
+}
+
+function tree3SVG(pathNodes=[]) {
+  const ph = (v) => pathNodes.includes(v);
+  const lineHl = (a,b) => ph(a) && ph(b);
+  return `<svg class="tree-svg" viewBox="0 0 320 210" width="320" height="210">
+    ${svgLine(160,48,100,110,'#534AB7','',lineHl('E','B'))}${svgLine(160,48,220,110,'#534AB7','',lineHl('E','D'))}
+    ${svgLine(100,110,64,170,'#534AB7','',lineHl('B','A'))}${svgLine(100,110,136,170,'#534AB7','',lineHl('B','C'))}
+    ${svgLine(220,110,256,170,'#534AB7','',lineHl('D','F'))}
+    ${svgNode(160,48,'E',ph('E')?'#1D9E75':'#534AB7',false,ph('E'))}
+    ${svgNode(100,110,'B',ph('B')?'#1D9E75':'#534AB7',false,ph('B'))}
+    ${svgNode(220,110,'D',ph('D')?'#1D9E75':'#534AB7',false,ph('D'))}
+    ${svgNode(64,170,'A',ph('A')?'#1D9E75':'#534AB7',false,ph('A'))}
+    ${svgNode(136,170,'C',ph('C')?'#1D9E75':'#534AB7',false,ph('C'))}
+    ${svgNode(256,170,'F',ph('F')?'#1D9E75':'#534AB7',false,ph('F'))}
+  </svg>`;
+}
+
+const stages = [
+  {
+    title: "🔐 חדר 1 — מפתח הערכים",
+    story: "נכנסת לחדר חשוך. על הקיר מצוין עץ בינארי. על מנת לפתוח את הדלת עליך לדעת מה הערך שיוחזר לאחר פעולות מסוימות על שורש העץ.",
+    svg: () => tree1SVG(),
+    taskTitle: "🔑 שאלת המפתח",
+    task: `שורש העץ הוא הצומת עם הערך 5.\n\nנקראת הפונקציה הבאה:\n\nroot.getLeft().getRight().getValue()\n\nמה הערך שיוחזר?`,
+    code: `root.getLeft().getRight().getValue()`,
+    type: 'choice',
+    choices: ['4','6','2','9'],
+    answer: '6',
+    ok: "נכון! מהשורש שמאלה מגיעים ל-2, ואז ימינה ל-6.",
+    err: "נסה שוב — עקוב אחר המסלול: שורש → שמאל → ימין"
+  },
+  {
+    title: "🔐 חדר 2 — החלפת ילדים",
+    story: "הדלת הבאה דורשת ממך להבין מה קורה לעץ לאחר שינוי מבני. קרא בעיון את קוד ה-Java ותאר את העץ החדש.",
+    svg: () => tree2SVG(false),
+    taskTitle: "🔧 פעולת שינוי",
+    task: `נתון קוד ה-Java הבא שמבצע שינוי בעץ:\n\nBinNode<Integer> temp = root.getLeft();\nroot.setLeft(root.getRight());\nroot.setRight(temp);\n\nמה יהיו ילדי השורש (6) לאחר הפעולה?\nשמאל → ימין`,
+    code: `BinNode<Integer> temp = root.getLeft();\nroot.setLeft(root.getRight());\nroot.setRight(temp);`,
+    type: 'choice',
+    choices: ['שמאל=3, ימין=10','שמאל=10, ימין=3','שמאל=6, ימין=3','שמאל=1, ימין=8'],
+    answer: 'שמאל=10, ימין=3',
+    ok: "מצוין! הקוד מחליף בין הילד השמאלי (3) לימני (10). לכן אחרי ההחלפה: שמאל=10, ימין=3.",
+    err: "שים לב — הקוד שומר את הילד השמאלי, מעביר את הימני לשמאל, ואז שם את הישן-שמאלי מימין."
+  },
+  {
+    title: "🔐 חדר 3 — סימון מסלול",
+    story: "הדלת הסופית מוגנת בקוד מיוחד. עליך לזהות את המסלול מהשורש לצומת F ולהזין את הסימונים הנכונים.",
+    svg: () => tree3SVG(),
+    taskTitle: "🗺️ מציאת מסלול",
+    task: `בעץ שלפניך, כל ירידה שמאלה מסומנת ב-L וכל ירידה ימינה מסומנת ב-R.\n\nמה המסלול מהשורש E לצומת F?\n(הזן רצף של L ו-R, לדוגמה: LR)`,
+    code: `// מהשורש E מגיעים ל-F\n// שמאל = L, ימין = R`,
+    type: 'input',
+    answer: 'RR',
+    ok: "מושלם! E → ימין → D → ימין → F. הקוד הוא RR!",
+    err: "נסה שוב — מהשורש E: הילד הימני הוא D, ומ-D הילד הימני הוא F."
+  },
+  {
+    title: "🔐 חדר 4 — מניין עלים",
+    story: "כמעט חופשי! פגשת דלת עם מונה מסתורי. עליך לספור את עלי העץ — צמתים ללא ילדים.",
+    svg: () => tree1SVG(),
+    taskTitle: "🍃 ספירת עלים",
+    task: `בעץ שלפניך, כמה עלים יש?\n(עלה = צומת שאין לו ילדים — !hasLeft() && !hasRight())\n\nהפעולות הרלוונטיות:\nnode.hasLeft() → האם יש ילד שמאלי?\nnode.hasRight() → האם יש ילד ימני?`,
+    code: `// עלה מוגדר כך:\n!node.hasLeft() && !node.hasRight()`,
+    type: 'choice',
+    choices: ['2','3','4','5'],
+    answer: '3',
+    ok: "יפה! עלי העץ הם: 4, 6 ו-9. לשלושתם אין ילדים.",
+    err: "בדוק שוב — אלו הצמתים שאין להם ילדים כלל."
+  }
+];
+
+function heartsStr() {
+  return '❤️'.repeat(state.lives) + '🖤'.repeat(3-state.lives);
+}
+
+function render() {
+  const el = document.getElementById('game');
+  if (state.stage >= stages.length) {
+    el.innerHTML = `<div class="room"><div class="victory">
+      <div class="star">⭐</div>
+      <h2>ברכות! ברחת!</h2>
+      <p>פתחת את כל 4 הדלתות בהצלחה!<br>
+      הוכחת שליטה מלאה בעצים בינאריים —<br>
+      ניווט, שינוי ערכים, החלפת ילדים וסימון מסלולים.</p>
+      <p style="color:#9FE1CB;font-size:20px;font-weight:500">ניקוד סופי: ${state.score} נקודות</p>
+      <button class="next-btn show" onclick="restart()">🔄 שחק שוב</button>
+    </div></div>`;
+    return;
+  }
+
+  const s = stages[state.stage];
+  const taskText = s.task.replace(/\n/g,'<br>');
+  
+  let inputHTML = '';
+  if (s.type === 'choice') {
+    inputHTML = `<div class="answers">${s.choices.map(c =>
+      `<button class="ans-btn" onclick="checkAnswer(this,'${c}')">${c}</button>`
+    ).join('')}</div>`;
+  } else {
+    inputHTML = `<div class="input-row">
+      <input class="code-input" id="userAns" placeholder="הזן תשובה..." onkeydown="if(event.key==='Enter')submitInput()">
+      <button class="submit-btn" onclick="submitInput()">בדוק ✓</button>
+    </div>`;
+  }
+
+  el.innerHTML = `<div class="room">
+    <div class="hud">
+      <span class="room-badge">${s.title}</span>
+      <span class="hearts">${heartsStr()}</span>
+      <span class="score-badge">⭐ ${state.score}</span>
+    </div>
+    <div class="story-box">${s.story}</div>
+    ${s.svg()}
+    <div class="task-panel">
+      <div class="task-title">${s.taskTitle}</div>
+      <div class="task-text">${taskText}</div>
+      <div class="code-block">${s.code}</div>
+      ${inputHTML}
+      <div class="feedback" id="fb"></div>
+    </div>
+    <button class="next-btn" id="nextBtn" onclick="nextStage()">המשך לחדר הבא →</button>
+  </div>`;
+}
+
+function showFeedback(ok, msg) {
+  const fb = document.getElementById('fb');
+  fb.className = 'feedback show ' + (ok?'ok':'err');
+  fb.innerHTML = (ok?'✅ ':'❌ ') + msg;
+}
+
+function checkAnswer(btn, val) {
+  const s = stages[state.stage];
+  const btns = document.querySelectorAll('.ans-btn');
+  btns.forEach(b => b.disabled = true);
+  
+  if (val === s.answer) {
+    btn.classList.add('correct');
+    state.score += 25;
+    showFeedback(true, s.ok);
+    document.getElementById('nextBtn').classList.add('show');
+    if (state.stage === stages.length-1) {
+      document.getElementById('nextBtn').textContent = '🏆 גמר!';
+    }
+    updateSVGHighlight();
+  } else {
+    btn.classList.add('wrong');
+    state.lives = Math.max(0, state.lives-1);
+    showFeedback(false, s.err);
+    setTimeout(() => {
+      btn.classList.remove('wrong');
+      btn.disabled = false;
+      btns.forEach(b => b.disabled = false);
+      render();
+      const fb = document.getElementById('fb');
+      fb.className = 'feedback show err';
+      fb.innerHTML = '❌ ' + s.err;
+    }, 1000);
+  }
+}
+
+function submitInput() {
+  const s = stages[state.stage];
+  const val = document.getElementById('userAns')?.value?.trim().toUpperCase();
+  if (!val) return;
+  
+  if (val === s.answer.toUpperCase()) {
+    state.score += 25;
+    showFeedback(true, s.ok);
+    document.getElementById('nextBtn').classList.add('show');
+    if (state.stage === stages.length-1) {
+      document.getElementById('nextBtn').textContent = '🏆 גמר!';
+    }
+    updateSVGHighlight();
+  } else {
+    state.lives = Math.max(0, state.lives-1);
+    showFeedback(false, s.err);
+    if (state.lives === 0) {
+      setTimeout(() => { state.lives=3; state.stage=0; state.score=0; render(); }, 1500);
+    }
+  }
+}
+
+function updateSVGHighlight() {
+  const st = state.stage;
+  const svgContainer = document.querySelector('.tree-svg');
+  if (!svgContainer) return;
+  if (st === 0) {
+    const parent = svgContainer.parentNode;
+    parent.replaceChild(parseSVG(tree1SVG([5,2,6])), svgContainer);
+  } else if (st === 2) {
+    const parent = svgContainer.parentNode;
+    parent.replaceChild(parseSVG(tree3SVG(['E','D','F'])), svgContainer);
+  } else if (st === 3) {
+    const parent = svgContainer.parentNode;
+    parent.replaceChild(parseSVG(tree1SVG([4,6,9])), svgContainer);
+  }
+}
+
+function parseSVG(str) {
+  const tmp = document.createElement('div');
+  tmp.innerHTML = str;
+  return tmp.firstChild;
+}
+
+function nextStage() {
+  state.stage++;
+  render();
+}
+
+function restart() {
+  state.lives = 3; state.score = 0; state.stage = 0;
+  render();
+}
+
+render();
+</script>

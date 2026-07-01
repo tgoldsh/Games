@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Class Quest</title>
+<style>
+    * { box-sizing: border-box; }
+
+    body {
+        margin: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        background:
+            radial-gradient(circle at top right, rgba(255,255,255,0.35), transparent 28%),
+            linear-gradient(135deg, #101828, #172554 45%, #4c1d95);
+        color: #f8fafc;
+        min-height: 100vh;
+        padding: 24px;
+    }
+
+    .game {
+        max-width: 980px;
+        margin: auto;
+    }
+
+    .hero {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.18);
+        backdrop-filter: blur(14px);
+        border-radius: 26px;
+        padding: 26px;
+        box-shadow: 0 18px 45px rgba(0,0,0,0.28);
+        margin-bottom: 22px;
+        text-align: center;
+    }
+
+    .hero h1 {
+        margin: 0;
+        font-size: 42px;
+        letter-spacing: 1px;
+    }
+
+    .subtitle {
+        color: #dbeafe;
+        font-size: 18px;
+        margin: 12px 0 4px;
+    }
+
+    .hud {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 18px 0;
+    }
+
+    .hud-card {
+        background: rgba(255,255,255,0.13);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 18px;
+        padding: 14px;
+        text-align: center;
+    }
+
+    .hud-label {
+        font-size: 13px;
+        color: #bfdbfe;
+        margin-bottom: 6px;
+    }
+
+    .hud-value {
+        font-size: 22px;
+        font-weight: bold;
+    }
+
+    .progress-wrap {
+        background: rgba(255,255,255,0.14);
+        height: 18px;
+        border-radius: 999px;
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #22c55e, #a3e635);
+        border-radius: 999px;
+        transition: width 0.35s ease;
+    }
+
+    .stage {
+        background: #f8fafc;
+        color: #0f172a;
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: 0 22px 55px rgba(0,0,0,0.35);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stage::before {
+        content: "☕";
+        position: absolute;
+        left: 24px;
+        top: 14px;
+        font-size: 70px;
+        opacity: 0.09;
+        transform: rotate(-12deg);
+    }
+
+    .stage-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+    }
+
+    .stage-score {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
+        border-radius: 999px;
+        padding: 10px 16px;
+        font-weight: bold;
+        box-shadow: 0 8px 18px rgba(22,163,74,0.25);
+    }
+
+    .badge {
+        background: #dbeafe;
+        color: #1d4ed8;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-weight: bold;
+        display: inline-block;
+    }
+
+    .difficulty {
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 999px;
+        padding: 8px 14px;
+        font-weight: bold;
+    }
+
+    .question-title {
+        font-size: 27px;
+        color: #1e3a8a;
+        margin: 10px 0 14px;
+    }
+
+    .description {
+        background: #eff6ff;
+        border-right: 6px solid #3b82f6;
+        padding: 14px 16px;
+        border-radius: 14px;
+        margin-bottom: 16px;
+        line-height: 1.65;
+    }
+
+    pre {
+        direction: ltr;
+        text-align: left;
+        background: #111827;
+        color: #d1fae5;
+        padding: 18px;
+        border-radius: 16px;
+        overflow-x: auto;
+        font-size: 15px;
+        line-height: 1.55;
+        border: 1px solid #334155;
+    }
+
+    .answers label {
+        display: block;
+        padding: 14px;
+        border: 2px solid #e2e8f0;
+        border-radius: 16px;
+        margin: 10px 0;
+        cursor: pointer;
+        background: white;
+        transition: 0.2s;
+    }
+
+    .answers label:hover {
+        border-color: #60a5fa;
+        background: #eff6ff;
+        transform: translateY(-1px);
+    }
+
+    input[type="radio"] {
+        margin-left: 8px;
+        transform: scale(1.15);
+    }
+
+    input[type="text"] {
+        width: min(340px, 100%);
+        padding: 13px 14px;
+        border-radius: 14px;
+        border: 2px solid #cbd5e1;
+        font-size: 16px;
+        margin: 6px 4px;
+        direction: ltr;
+        text-align: left;
+    }
+
+    input[type="text"]:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+    }
+
+    button {
+        border: none;
+        border-radius: 16px;
+        padding: 13px 22px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.04);
+    }
+
+    .primary { background: #2563eb; color: white; }
+    .secondary { background: #e0e7ff; color: #3730a3; }
+    .hint-btn { background: #facc15; color: #713f12; }
+    .danger { background: #ef4444; color: white; }
+
+    .feedback {
+        display: none;
+        padding: 15px;
+        border-radius: 16px;
+        margin-top: 16px;
+        line-height: 1.6;
+        font-weight: bold;
+    }
+
+    .feedback.correct {
+        display: block;
+        background: #dcfce7;
+        border-right: 7px solid #16a34a;
+        color: #14532d;
+    }
+
+    .feedback.wrong {
+        display: block;
+        background: #fee2e2;
+        border-right: 7px solid #dc2626;
+        color: #7f1d1d;
+    }
+
+    .feedback.hint {
+        display: block;
+        background: #fef9c3;
+        border-right: 7px solid #facc15;
+        color: #713f12;
+    }
+
+    .completion {
+        display: none;
+        text-align: center;
+        background: #f8fafc;
+        color: #0f172a;
+        border-radius: 28px;
+        padding: 34px;
+        box-shadow: 0 22px 55px rgba(0,0,0,0.35);
+    }
+
+    .completion h2 {
+        font-size: 38px;
+        color: #7c3aed;
+        margin-top: 0;
+    }
+
+    .certificate {
+        margin: 20px auto;
+        max-width: 600px;
+        background: linear-gradient(135deg, #fff7ed, #fefce8);
+        border: 3px dashed #f59e0b;
+        border-radius: 20px;
+        padding: 24px;
+        font-size: 20px;
+    }
+
+    .toast {
+        position: fixed;
+        left: 24px;
+        bottom: 24px;
+        background: #111827;
+        color: white;
+        border-radius: 18px;
+        padding: 16px 20px;
+        box-shadow: 0 16px 38px rgba(0,0,0,0.35);
+        display: none;
+        z-index: 10;
+    }
+
+    .toast.show { display: block; animation: pop 0.35s ease; }
+
+    @keyframes pop {
+        from { transform: scale(0.9); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+
+    .mission-intro {
+        max-width: 980px;
+        margin: auto;
+        background: linear-gradient(180deg,#ffffff,#f8fbff);
+        color:#1e293b;
+        border: 1px solid #dbeafe;
+        border-radius: 30px;
+        padding: 36px;
+        box-shadow: 0 18px 45px rgba(0,0,0,0.18);
+    }
+
+    .mission-intro h1 {
+        text-align: center;
+        font-size: 42px;
+        margin: 0 0 12px;
+        color:#1d4ed8;
+    }
+
+    .mission-intro .mission-text {
+        text-align: center;
+        color: #334155;
+        font-size: 18px;
+        line-height: 1.7;
+        margin-bottom: 24px;
+    }
+
+    .class-cards {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .class-card {
+        background: #f8fafc;
+        color: #0f172a;
+        border-radius: 24px;
+        padding: 22px;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.18);
+    }
+
+    .class-card h2 {
+        margin-top: 0;
+        color: #1d4ed8;
+        font-size: 26px;
+    }
+
+    .uml {
+        direction: ltr;
+        text-align: left;
+        background: #111827;
+        color: #d1fae5;
+        border-radius: 16px;
+        padding: 14px;
+        font-family: Consolas, monospace;
+        white-space: pre-wrap;
+        line-height: 1.45;
+        margin-top: 14px;
+    }
+
+    .start-area {
+        text-align: center;
+        margin-top: 18px;
+    }
+
+    .start-btn {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+        color: white;
+        font-size: 20px;
+        padding: 16px 34px;
+        border-radius: 999px;
+        box-shadow: 0 12px 28px rgba(22,163,74,0.35);
+    }
+
+    .game.hidden {
+        display: none;
+    }
+
+    @media (max-width: 760px) {
+        .class-cards { grid-template-columns: 1fr; }
+        .mission-intro h1 { font-size: 30px; }
+    }
+
+    @media (max-width: 760px) {
+        body { padding: 12px; }
+        .hud { grid-template-columns: repeat(2, 1fr); }
+        .hero h1 { font-size: 30px; }
+        .question-title { font-size: 22px; }
+    }
+
+    #fireworksCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 999;
+        display: none;
+    }
+</style>
+</head>
+<body>
+
+
+<section class="mission-intro" id="missionIntro">
+    <h1>☕ Java Class Quest</h1>
+    <p class="mission-text">
+        ברוכים הבאים למשימת מחלקות בג׳אווה. לפני שמתחילים, הכירו את שתי המחלקות
+        שעליהן יתבסס המשחק: <strong>Subject</strong> ו־<strong>Student</strong>.
+    </p>
+
+    <div class="class-cards">
+        <div class="class-card" style="border-top:6px solid #3b82f6;">
+            <h2>📘 Subject</h2>
+            <p><strong>מטרה:</strong> לייצג מקצוע לימוד אחד של תלמיד.</p>
+            <p><strong>תכונות:</strong></p>
+            <ul>
+                <li><code>name</code> — שם המקצוע.</li>
+                <li><code>grade</code> — הציון במקצוע.</li>
+            </ul>
+            <p><strong>פעולות:</strong> פעולה בונה, פעולות get/set ו־<code>toString()</code>.</p>
+            <div class="uml">+------------------+
+|     Subject      |
++------------------+
+| - name : String  |
+| - grade : int    |
++------------------+
+| + getName()      |
+| + setName(...)   |
+| + getGrade()     |
+| + setGrade(...)  |
+| + toString()     |
++------------------+</div>
+        </div>
+
+        <div class="class-card" style="border-top:6px solid #3b82f6;">
+            <h2>👨‍🎓 Student</h2>
+            <p><strong>מטרה:</strong> לייצג תלמיד ואת רשימת המקצועות שלו.</p>
+            <p><strong>תכונות:</strong></p>
+            <ul>
+                <li>שם התלמיד, כיתה ותאריך לידה.</li>
+                <li>מערך של עד 20 מקצועות מסוג <code>Subject</code>.</li>
+                <li><code>count</code> — מספר המקצועות שנוספו בפועל.</li>
+            </ul>
+            <p><strong>פעולות:</strong> הוספת מקצוע, חישוב ממוצע והחזרת מקצועות עם ציון נכשל.</p>
+            <div class="uml">+-----------------------------+
+|           Student           |
++-----------------------------+
+| - name : String             |
+| - className : String        |
+| - birthDate : LocalDate     |
+| - subjects : Subject[]      |
+| - count : int               |
++-----------------------------+
+| + addSubject(...)           |
+| + averageGrade()            |
+| + getFailedSubjects()       |
+| + toString()                |
++-----------------------------+</div>
+        </div>
+    </div>
+
+    <p class="mission-text">
+        המטרה שלכם: לעבור 12 שלבים, לצבור XP, לשמור על חיים, לקבל רמזים כשצריך,
+        ולהגיע לדרגת <strong>Java Master</strong>.
+    </p>
+
+    <div class="start-area">
+        <button class="start-btn" onclick="startMission()" style="background:linear-gradient(135deg,#2563eb,#22c55e);">🚀 התחל במשימה</button>
+    </div>
+</section>
+
+<div class="game hidden">
+
+    <section class="hero">
+        <h1>☕ Java Class Quest</h1>
+        <p class="subtitle">מסע משחקי לתרגול מחלקות, עצמים, מערכים ופעולות בג׳אווה</p>
+
+        <div class="hud">
+            <div class="hud-card">
+                <div class="hud-label">שלב</div>
+                <div class="hud-value"><span id="stageNumber">1</span> / 12</div>
+            </div>
+            <div class="hud-card">
+                <div class="hud-label">XP</div>
+                <div class="hud-value"><span id="xp">0</span></div>
+            </div>
+            <div class="hud-card">
+                <div class="hud-label">דרגה</div>
+                <div class="hud-value" id="rank">תלמיד Java</div>
+            </div>
+            <div class="hud-card">
+                <div class="hud-label">חיים וקומבו</div>
+                <div class="hud-value"><span id="lives">❤️❤️❤️❤️❤️</span> <span id="combo">🔥0</span></div>
+            </div>
+        </div>
+
+        
+        <div class="progress-wrap">
+            <div class="progress-bar" id="progress"></div>
+        </div>
+    </section>
+
+    <section class="stage" id="stage">
+        <div class="stage-top">
+            <span class="badge" id="typeBadge"></span>
+            <span class="difficulty" id="difficulty"></span>
+            <span class="stage-score">נקודות שנצברו: <span id="stageXp">0</span> XP</span>
+        </div>
+
+        <h2 class="question-title" id="title"></h2>
+        <div id="description"></div>
+        <div id="code"></div>
+        <div id="answers" class="answers"></div>
+        <div id="inputs"></div>
+
+        <div class="actions">
+            <button class="primary" onclick="checkAnswer()">בדוק</button>
+            <button class="hint-btn" onclick="showHint()">💡 רמז</button>
+            <button class="secondary" onclick="nextQuestion()" id="nextBtn">דלג / המשך לשלב הבא</button>
+            <button class="danger" onclick="resetGame()">התחל מחדש</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </section>
+
+    <section class="completion" id="completion">
+        <h2>🎉 המסע הושלם!</h2>
+        <div class="certificate">
+            <strong>תעודת סיום</strong><br><br>
+            סיימת את Java Class Quest<br>
+            XP סופי: <span id="finalXp"></span><br>
+            דרגה סופית: <span id="finalRank"></span><br>
+            תשובות נכונות: <span id="finalCorrect"></span> / 12
+        </div>
+        <button class="primary" onclick="window.print()">🖨 הדפס תעודה</button>
+        <button class="secondary" onclick="resetGame()">שחק שוב</button>
+    </section>
+</div>
+
+<canvas id="fireworksCanvas"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+const questions = [
+    {
+        type: "רב־ברירה",
+        difficulty: "קל · 50 XP",
+        xp: 50,
+        title: "1. מהי מחלקה בג'אווה?",
+        answers: [
+            "אוסף של משתנים בלבד",
+            "תבנית ליצירת עצמים",
+            "פקודה שמדפיסה למסך"
+        ],
+        correct: 1,
+        correctMsg: "נכון! מחלקה היא תבנית שמגדירה אילו תכונות ופעולות יהיו לעצמים שניצור ממנה.",
+        wrongHint: "לא נכון. חשוב מה הקשר בין מחלקה לבין עצמים שנוצרים ממנה.",
+        hint: "חשוב על מחלקה כמו שרטוט או תבנית."
+    },
+    {
+        type: "השלמת קוד",
+        difficulty: "קל · 70 XP",
+        xp: 70,
+        title: "2. השלם פעולה בונה למחלקה Subject",
+        description: `<div class="description"><strong>תיאור הפעולה:</strong><br>
+        הפעולה הבונה <code>Subject</code> מקבלת שני פרמטרים:
+        <code>name</code> מסוג <code>String</code> ו־<code>grade</code> מסוג <code>int</code>.
+        מטרתה לאתחל את שם המקצוע ואת הציון. פעולה בונה אינה מחזירה ערך.</div>`,
+        code: `<pre>public Subject(String name, int grade) {
+    this.name = ______;
+    this.grade = ______;
+}</pre>`,
+        inputs: ["השלמה ראשונה", "השלמה שנייה"],
+        check: vals => clean(vals[0]) === "name" && clean(vals[1]) === "grade",
+        correctMsg: "נכון! כל פרמטר נכנס לתכונה המתאימה של העצם.",
+        wrongHint: "לא נכון. בדוק שהשתמשת בפרמטרים המתאימים וששייכת כל אחד מהם לתכונה המתאימה באמצעות this.",
+        hint: "שם הפרמטרים מופיע בכותרת הפעולה."
+    },
+    {
+        type: "מצא טעות",
+        difficulty: "בינוני · 90 XP",
+        xp: 90,
+        title: "3. מה הטעות בקוד?",
+        code: `<pre>public void setGrade(int grade) {
+    grade = grade;
+}</pre>`,
+        inputs: ["כתוב מה הטעות"],
+        check: vals => vals[0].toLowerCase().includes("this"),
+        correctMsg: "נכון! צריך להבחין בין הפרמטר לבין תכונת העצם.",
+        wrongHint: "לא נכון. בדוק האם מתעדכנת תכונת המחלקה או רק הפרמטר המקומי.",
+        hint: "באיזו מילה משתמשים כדי לפנות לתכונה של העצם הנוכחי?"
+    },
+    {
+        type: "רב־ברירה",
+        difficulty: "קל · 50 XP",
+        xp: 50,
+        title: "4. מה מחזירה הפעולה getGrade?",
+        code: `<pre>public int getGrade() {
+    return grade;
+}</pre>`,
+        answers: ["את שם המקצוע", "את הציון", "את מספר המקצועות"],
+        correct: 1,
+        correctMsg: "נכון! הפעולה מחזירה את הערך השמור בתכונה grade.",
+        wrongHint: "לא נכון. עקוב אחרי משפט ה-return ובדוק איזה ערך מוחזר בפועל.",
+        hint: "המילה שמופיעה אחרי return היא הרמז המרכזי."
+    },
+    {
+        type: "השלמת קוד",
+        difficulty: "קל · 70 XP",
+        xp: 70,
+        title: "5. השלם יצירת מערך של 20 מקצועות",
+        description: `<div class="description"><strong>תיאור הפעולה:</strong><br>
+        קטע הקוד מופיע בתוך הפעולה הבונה של המחלקה <code>Student</code>.
+        מטרתו ליצור מערך ריק בגודל 20 עבור מקצועות התלמיד ולאתחל את המונה <code>count</code> ל־0.
+        הפעולה הבונה אינה מחזירה ערך.</div>`,
+        code: `<pre>subjects = new ______[20];
+count = 0;</pre>`,
+        inputs: ["מה חסר?"],
+        check: vals => vals[0].trim() === "Subject",
+        correctMsg: "נכון! המערך שומר איברים מסוג Subject.",
+        wrongHint: "לא נכון. חשוב איזה טיפוס של איברים צריך להישמר במערך.",
+        hint: "המערך שומר מקצועות לימוד."
+    },
+    {
+        type: "רב־ברירה",
+        difficulty: "בינוני · 90 XP",
+        xp: 90,
+        title: "6. למה צריך את התכונה count במחלקה Student?",
+        answers: [
+            "כדי לדעת כמה מקומות קיימים במערך",
+            "כדי לדעת כמה מקצועות נוספו בפועל",
+            "כדי לשמור את ממוצע הציונים"
+        ],
+        correct: 1,
+        correctMsg: "נכון! המערך בגודל 20, אבל count אומר כמה תאים מלאים בפועל.",
+        wrongHint: "לא נכון. חשוב מה ההבדל בין גודל המערך לבין מספר התאים שכבר מכילים נתונים.",
+        hint: "subjects.length תמיד 20, גם אם נוספו רק 3 מקצועות."
+    },
+    {
+        type: "השלמת קוד",
+        difficulty: "בינוני · 100 XP",
+        xp: 100,
+        title: "7. השלם קטע קוד מתוך פעולה להוספת מקצוע",
+        description: `<div class="description"><strong>תיאור הפעולה:</strong><br>
+        הפעולה <code>addSubject</code> מקבלת שני פרמטרים:
+        <code>subjectName</code> מסוג <code>String</code> ו־<code>grade</code> מסוג <code>int</code>.
+        מטרתה להוסיף מקצוע חדש למערך המקצועות של התלמיד. הפעולה אינה מחזירה ערך.</div>`,
+        code: `<pre>subjects[count] = new Subject(subjectName, grade);
+______;</pre>`,
+        inputs: ["כתוב את השורה החסרה"],
+        check: vals => {
+            const ans = clean(vals[0]);
+            return ans === "count++" || ans === "count=count+1" || ans === "count+=1";
+        },
+        correctMsg: "נכון! לאחר הוספת איבר חדש צריך לעדכן את המונה.",
+        wrongHint: "לא נכון. לאחר הוספת איבר חדש יש לעדכן את המשתנה שמייצג את מספר האיברים הקיימים.",
+        hint: "איזה משתנה מצביע על התא הפנוי הבא?"
+    },
+    {
+        type: "מצא טעות לוגית",
+        difficulty: "בינוני · 100 XP",
+        xp: 100,
+        title: "8. מדוע הקוד הבא עלול לגרום לשגיאה?",
+        code: `<pre>for (int i = 0; i < subjects.length; i++) {
+    sum += subjects[i].getGrade();
+}</pre>`,
+        inputs: ["כתוב את ההסבר"],
+        check: vals => {
+            const a = vals[0].toLowerCase();
+            return a.includes("null") || a.includes("count");
+        },
+        correctMsg: "נכון! צריך לעבור רק על התאים שבהם באמת קיימים מקצועות.",
+        wrongHint: "לא נכון. בדוק מה קורה בתאים במערך שלא הוכנס אליהם אובייקט.",
+        hint: "לא כל 20 התאים בהכרח מלאים."
+    },
+    {
+        type: "חשיבה גבוהה",
+        difficulty: "קשה · 150 XP",
+        xp: 150,
+        title: "9. מה הבעיה האפשרית בפעולה addSubject?",
+        code: `<pre>public void addSubject(String subjectName, int grade) {
+    subjects[count] = new Subject(subjectName, grade);
+    count++;
+}</pre>`,
+        answers: [
+            "אין בדיקה אם המערך מלא",
+            "הפעולה לא מחזירה String",
+            "אסור ליצור עצם בתוך פעולה"
+        ],
+        correct: 0,
+        correctMsg: "נכון! אם אין מקום פנוי במערך, ניסיון הוספה עלול לגרום לשגיאה.",
+        wrongHint: "לא נכון. חשוב מה עלול לקרות אם מנסים להוסיף איבר כאשר המערך כבר מלא.",
+        hint: "מה יקרה כאשר count יגיע ל־20?"
+    },
+    {
+        type: "חשיבה גבוהה · השלמת קוד",
+        difficulty: "קשה · 180 XP",
+        xp: 180,
+        title: "10. השלמת פעולה המחזירה מקצועות עם ציון נכשל",
+        description: `<div class="description"><strong>תיאור הפעולה:</strong><br>
+        הפעולה <code>getFailedSubjects</code> אינה מקבלת פרמטרים.
+        מטרתה להחזיר מערך חדש המכיל את כל המקצועות של התלמיד שבהם הציון נמוך מ־55.</div>`,
+        code: `<pre>public Subject[] getFailedSubjects() {
+    int failedCount = 0;
+
+    for (int i = 0; i < count; i++) {
+        if (subjects[i].getGrade() < 55) {
+            ________;
+        }
+    }
+
+    Subject[] failedSubjects = new Subject[________];
+
+    int index = 0;
+    for (int i = 0; i < count; i++) {
+        if (subjects[i].getGrade() < 55) {
+            failedSubjects[index] = ________;
+            index++;
+        }
+    }
+
+    return failedSubjects;
+}</pre>`,
+        inputs: ["השלמה ראשונה", "השלמה שנייה", "השלמה שלישית"],
+        check: vals => clean(vals[0]) === "failedCount++" && clean(vals[1]) === "failedCount" && clean(vals[2]) === "subjects[i]",
+        correctMsg: "נכון! זיהית את הספירה, גודל המערך החדש והאיבר שיש להעתיק.",
+        wrongHint: "לא נכון. בדוק מה צריך לקרות כאשר נמצא מקצוע נכשל, כיצד נקבע גודל המערך החדש, ומה יש להעתיק אליו.",
+        hint: "במערך רגיל חייבים לדעת את הגודל לפני שיוצרים אותו."
+    },
+    {
+        type: "חשיבה גבוהה · השלמת תנאי",
+        difficulty: "קשה · 160 XP",
+        xp: 160,
+        title: "11. השלם תנאי שמונע הוספת מקצוע עם ציון לא תקין",
+        description: `<div class="description"><strong>תיאור הפעולה:</strong><br>
+        הפעולה <code>addSubject</code> מקבלת שני פרמטרים:
+        <code>subjectName</code> מסוג <code>String</code> ו־<code>grade</code> מסוג <code>int</code>.
+        מטרתה להוסיף מקצוע חדש רק אם הציון נמצא בטווח התקין 0 עד 100 ורק אם יש מקום פנוי במערך.
+        הפעולה אינה מחזירה ערך.</div>`,
+        code: `<pre>public void addSubject(String subjectName, int grade) {
+    if (________) {
+        return;
+    }
+
+    if (count < subjects.length) {
+        subjects[count] = new Subject(subjectName, grade);
+        count++;
+    }
+}</pre>`,
+        inputs: ["השלם את התנאי"],
+        check: vals => {
+            const ans = clean(vals[0]);
+            return ans === "grade<0||grade>100" || ans === "grade>100||grade<0";
+        },
+        correctMsg: "נכון! התנאי מזהה ציון מחוץ לטווח התקין.",
+        wrongHint: "לא נכון. התנאי צריך לזהות כל ציון שנמצא מחוץ לטווח התקין.",
+        hint: "ציון לא תקין הוא ציון קטן מדי או גדול מדי."
+    },
+    {
+        type: "Final Boss",
+        difficulty: "בוס סופי · 220 XP",
+        xp: 220,
+        title: "12. מה הטעות בחישוב הממוצע?",
+        code: `<pre>public double averageGrade() {
+    int sum = 0;
+
+    for (int i = 0; i < count; i++) {
+        sum += subjects[i].getGrade();
+    }
+
+    return sum / count;
+}</pre>`,
+        answers: [
+            "צריך להשתמש ב־this.sum",
+            "אם count שווה 0 תהיה חלוקה באפס, וגם החלוקה כאן היא שלמים",
+            "אסור להחזיר double מפעולה"
+        ],
+        correct: 1,
+        correctMsg: "נכון! צריך להתייחס גם למקרה קצה וגם לסוג החלוקה.",
+        wrongHint: "לא נכון. בדוק אילו מקרי קצה עלולים לגרום לשגיאה, ואיזה סוג חלוקה מתבצע בביטוי ההחזרה.",
+        hint: "חשוב על תלמיד שאין לו מקצועות, וגם על ההבדל בין int לבין double."
+    }
+];
+
+let current = 0;
+let xp = 0;
+let lives = 5;
+let combo = 0;
+let correctCount = 0;
+let answeredCurrent = false;
+let usedHint = false;
+
+function clean(text) {
+    return text.trim().replaceAll(";", "").replace(/\s+/g, "");
+}
+
+function renderQuestion() {
+    answeredCurrent = false;
+    usedHint = false;
+
+    const q = questions[current];
+
+    document.getElementById("stageNumber").innerText = current + 1;
+    document.getElementById("typeBadge").innerText = q.type;
+    document.getElementById("difficulty").innerText = q.difficulty;
+    document.getElementById("title").innerHTML = q.title;
+    document.getElementById("description").innerHTML = q.description || "";
+    document.getElementById("code").innerHTML = q.code || "";
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("feedback").innerHTML = "";
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    if (q.answers) {
+        q.answers.forEach((answer, index) => {
+            answers.innerHTML += `<label><input type="radio" name="answer" value="${index}"> ${answer}</label>`;
+        });
+    }
+
+    const inputs = document.getElementById("inputs");
+    inputs.innerHTML = "";
+    if (q.inputs) {
+        q.inputs.forEach((placeholder, index) => {
+            inputs.innerHTML += `<input type="text" id="input${index}" placeholder="${placeholder}">`;
+        });
+    }
+
+    updateHud();
+}
+
+function checkAnswer() {
+    if (answeredCurrent) return;
+
+    const q = questions[current];
+    let isCorrect = false;
+
+    if (q.answers) {
+        const selected = document.querySelector('input[name="answer"]:checked');
+        isCorrect = selected && Number(selected.value) === q.correct;
+    } else {
+        const vals = q.inputs.map((_, index) => document.getElementById("input" + index).value);
+        isCorrect = q.check(vals);
+    }
+
+    const feedback = document.getElementById("feedback");
+
+    if (isCorrect) {
+        answeredCurrent = true;
+        correctCount++;
+        combo++;
+
+        let bonus = combo >= 3 ? 30 : 0;
+        let hintPenalty = usedHint ? 20 : 0;
+        xp += Math.max(20, q.xp + bonus - hintPenalty);
+
+        feedback.className = "feedback correct";
+        feedback.innerHTML = `✅ ${q.correctMsg}<br>קיבלת ${Math.max(20, q.xp + bonus - hintPenalty)} XP ${bonus ? " + בונוס קומבו!" : ""}`;
+
+        if (combo === 3) showToast("🔥 קומבו x3! קיבלת בונוס XP");
+        if (correctCount === 5) showToast("🏅 הישג נפתח: מתכנת מתמיד");
+        if (current === questions.length - 1) {
+            showToast("👑 ניצחת את הבוס הסופי!");
+            const progressBar = document.getElementById("progress");
+            if (progressBar) progressBar.style.width = "100%";
+            launchFireworks();
+        }
+    } else {
+        lives--;
+        combo = 0;
+        feedback.className = "feedback wrong";
+        feedback.innerHTML = `❌ ${q.wrongHint}<br>איבדת חיים אחד. אפשר לנסות שוב או לעבור לשלב הבא.`;
+        if (lives <= 0) {
+            feedback.innerHTML += "<br><strong>נגמרו החיים. אפשר להתחיל מחדש ולנסות לשפר.</strong>";
+            // השארת כפתור הבדיקה פעיל כדי לאפשר המשך תרגול.
+        }
+    }
+
+    updateHud();
+}
+
+function showHint() {
+    const q = questions[current];
+    usedHint = true;
+    const feedback = document.getElementById("feedback");
+    feedback.className = "feedback hint";
+    feedback.innerHTML = "💡 " + q.hint + "<br>שימוש ברמז מפחית מעט XP אם תענה נכון.";
+}
+
+
+function updateHud() {
+    document.getElementById("xp").innerText = xp;
+    document.getElementById("stageXp").innerText = xp;
+    document.getElementById("rank").innerText = getRank();
+    document.getElementById("combo").innerText = "🔥" + combo;
+    document.getElementById("lives").innerText = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 5 - lives));
+    document.getElementById("progress").style.width = (((current + 1) / questions.length) * 100) + "%";
+}
+
+function getRank() {
+    if (xp >= 1000) return "👑 Java Master";
+    if (xp >= 700) return "🏆 מומחה מחלקות";
+    if (xp >= 450) return "🟣 מפתח OOP";
+    if (xp >= 220) return "🔵 מתכנת מתחיל";
+    return "🟢 תלמיד Java";
+}
+
+
+
+function showToast(text) {
+    const toast = document.getElementById("toast");
+    toast.innerText = text;
+    toast.className = "toast show";
+    setTimeout(() => toast.className = "toast", 2500);
+}
+
+
+
+
+
+function launchFireworks() {
+    const canvas = document.getElementById("fireworksCanvas");
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    canvas.style.display = "block";
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const bursts = 7;
+
+    for (let b = 0; b < bursts; b++) {
+        const x = Math.random() * canvas.width;
+        const y = Math.random() * canvas.height * 0.55 + 40;
+        const count = 45;
+
+        for (let i = 0; i < count; i++) {
+            const angle = (Math.PI * 2 * i) / count;
+            const speed = 2 + Math.random() * 4;
+            particles.push({
+                x,
+                y,
+                vx: Math.cos(angle) * speed,
+                vy: Math.sin(angle) * speed,
+                life: 70 + Math.random() * 30,
+                size: 2 + Math.random() * 3,
+                hue: Math.floor(Math.random() * 360)
+            });
+        }
+    }
+
+    let frame = 0;
+
+    function animate() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.035;
+            p.life--;
+
+            ctx.globalAlpha = Math.max(p.life / 90, 0);
+            ctx.fillStyle = `hsl(${p.hue}, 100%, 60%)`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        ctx.globalAlpha = 1;
+
+        if (particles.length > 0 && frame < 140) {
+            requestAnimationFrame(animate);
+        } else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            canvas.style.display = "none";
+        }
+    }
+
+    animate();
+}
+
+function startMission() {
+    const intro = document.getElementById("missionIntro");
+    const game = document.querySelector(".game");
+    const stage = document.getElementById("stage");
+    const completion = document.getElementById("completion");
+
+    current = 0;
+    answeredCurrent = false;
+    usedHint = false;
+
+    if (intro) intro.style.display = "none";
+    if (game) {
+        game.classList.remove("hidden");
+        game.style.display = "block";
+    }
+    if (stage) stage.style.display = "block";
+    if (completion) completion.style.display = "none";
+
+    renderQuestion();
+    updateHud();
+}
+
+function nextQuestion() {
+    if (current < questions.length - 1) {
+        current++;
+        answeredCurrent = false;
+        usedHint = false;
+        renderQuestion();
+        updateHud();
+    } else {
+        finishGame();
+    }
+}
+
+function finishGame() {
+    const stage = document.getElementById("stage");
+    const completion = document.getElementById("completion");
+
+    if (stage) stage.style.display = "none";
+    if (completion) completion.style.display = "block";
+
+    const progress = document.getElementById("progress");
+    if (progress) progress.style.width = "100%";
+
+    const finalXp = document.getElementById("finalXp");
+    const finalRank = document.getElementById("finalRank");
+    const finalCorrect = document.getElementById("finalCorrect");
+
+    if (finalXp) finalXp.innerText = xp;
+    if (finalRank) finalRank.innerText = getRank();
+    if (finalCorrect) finalCorrect.innerText = correctCount;
+
+    const stageNumber = document.getElementById("stageNumber");
+    if (stageNumber) stageNumber.innerText = questions.length;
+
+    const progressBar = document.getElementById("progress");
+    if (progressBar) progressBar.style.width = "100%";
+
+    launchFireworks();
+}
+
+function resetGame() {
+    current = 0;
+    xp = 0;
+    lives = 5;
+    combo = 0;
+    correctCount = 0;
+    answeredCurrent = false;
+    usedHint = false;
+
+    const intro = document.getElementById("missionIntro");
+    const game = document.querySelector(".game");
+    const stage = document.getElementById("stage");
+    const completion = document.getElementById("completion");
+
+    if (intro) intro.style.display = "block";
+    if (game) {
+        game.classList.add("hidden");
+        game.style.display = "none";
+    }
+    if (stage) stage.style.display = "block";
+    if (completion) completion.style.display = "none";
+
+    updateHud();
+}
+
+</script>
+
+</body>
+</html>

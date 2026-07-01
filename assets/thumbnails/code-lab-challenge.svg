@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title desc">
+  <title id="title">תצוגה מקדימה למעבדת OOP</title>
+  <desc id="desc">מסך פתיחה עם סביבת קוד וכרטיסי גרירה למחלקות</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#dff1e8"/>
+      <stop offset="0.52" stop-color="#fde4d8"/>
+      <stop offset="1" stop-color="#eadcf6"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#53616f" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <rect x="90" y="80" width="1020" height="590" rx="34" fill="#fffefa" opacity="0.92" filter="url(#shadow)"/>
+  <text x="1000" y="160" text-anchor="end" direction="rtl" font-family="Arial, sans-serif" font-size="52" font-weight="800" fill="#25313b">מעבדת OOP</text>
+  <text x="1000" y="218" text-anchor="end" direction="rtl" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#497b68">גרירה, מחלקות ויחסים</text>
+  <rect x="150" y="265" width="360" height="310" rx="24" fill="#25313b"/>
+  <text x="185" y="325" font-family="Consolas, monospace" font-size="27" fill="#cce8dc">public class</text>
+  <text x="185" y="375" font-family="Consolas, monospace" font-size="27" fill="#f8e6a8">extends</text>
+  <text x="185" y="425" font-family="Consolas, monospace" font-size="27" fill="#ded7f2">private int</text>
+  <text x="185" y="475" font-family="Consolas, monospace" font-size="27" fill="#f7d8c8">protected</text>
+  <g transform="translate(600 280)">
+    <rect width="170" height="72" rx="18" fill="#f8e6a8"/>
+    <text x="85" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">name</text>
+    <rect x="210" width="170" height="72" rx="18" fill="#cce8dc"/>
+    <text x="295" y="47" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">health</text>
+    <rect y="112" width="170" height="72" rx="18" fill="#ded7f2"/>
+    <text x="85" y="159" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">Mount</text>
+    <rect x="210" y="112" width="170" height="72" rx="18" fill="#f7d8c8"/>
+    <text x="295" y="159" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">Wizard</text>
+    <path d="M190 220 C130 250 120 290 88 320" fill="none" stroke="#497b68" stroke-width="8" stroke-linecap="round"/>
+    <rect x="55" y="310" width="280" height="74" rx="18" fill="#fff6ce" stroke="#e4c96f" stroke-width="5"/>
+    <text x="195" y="358" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">Character</text>
+  </g>
+</svg>

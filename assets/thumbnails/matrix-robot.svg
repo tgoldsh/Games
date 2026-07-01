@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title desc">
+  <title id="title">תצוגה מקדימה לרובוט המטריצה</title>
+  <desc id="desc">מסך פתיחה עם רובוט ומטריצת תאים</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#d7ecff"/>
+      <stop offset="0.55" stop-color="#dff1e8"/>
+      <stop offset="1" stop-color="#fff6ce"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#53616f" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <rect x="90" y="80" width="1020" height="590" rx="34" fill="#fffefa" opacity="0.92" filter="url(#shadow)"/>
+  <text x="1000" y="164" text-anchor="end" direction="rtl" font-family="Arial, sans-serif" font-size="52" font-weight="800" fill="#25313b">רובוט המטריצה</text>
+  <text x="1000" y="222" text-anchor="end" direction="rtl" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#497b68">מערכים דו-ממדיים</text>
+  <g transform="translate(165 210)">
+    <rect width="520" height="360" rx="24" fill="#f4fbf8" stroke="#cce8dc" stroke-width="8"/>
+    <g stroke="#b9d8cb" stroke-width="5">
+      <path d="M104 0V360"/>
+      <path d="M208 0V360"/>
+      <path d="M312 0V360"/>
+      <path d="M416 0V360"/>
+      <path d="M0 90H520"/>
+      <path d="M0 180H520"/>
+      <path d="M0 270H520"/>
+    </g>
+    <rect x="312" y="180" width="104" height="90" fill="#f8e6a8"/>
+    <rect x="104" y="90" width="104" height="90" fill="#ded7f2"/>
+    <circle cx="260" cy="315" r="34" fill="#79a994"/>
+    <rect x="236" y="250" width="48" height="58" rx="14" fill="#497b68"/>
+    <circle cx="248" cy="278" r="5" fill="#fffefa"/>
+    <circle cx="272" cy="278" r="5" fill="#fffefa"/>
+  </g>
+  <g transform="translate(760 315)">
+    <rect width="250" height="150" rx="20" fill="#25313b"/>
+    <text x="30" y="48" font-family="Consolas, monospace" font-size="25" fill="#cce8dc">Shelf[][]</text>
+    <text x="30" y="90" font-family="Consolas, monospace" font-size="25" fill="#f8e6a8">grid[2][3]</text>
+    <text x="30" y="132" font-family="Consolas, monospace" font-size="25" fill="#f7d8c8">robot.move()</text>
+  </g>
+</svg>

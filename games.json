@@ -1,0 +1,74 @@
+[
+  {
+    "id": "binary-tree-escape-room",
+    "title": "חדר בריחה: עצים בינאריים",
+    "description": "פתרו רמזים של סריקות עצים כדי להתקדם בחדר הבריחה.",
+    "thumbnail": "assets/thumbnails/binary-tree-escape-room.svg",
+    "url": "games/binary_tree_escape_room.html",
+    "category": "עצים בינאריים"
+  },
+  {
+    "id": "java-class-v1",
+    "title": "מסע מחלקות ב-Java",
+    "description": "תרגול מחלקות, עצמים, הורשה, הכלה והרשאות גישה.",
+    "thumbnail": "assets/thumbnails/java-class-quest.svg",
+    "url": "games/java-class-v1-game.html",
+    "category": "מחלקות ועצמים"
+  },
+  {
+    "id": "matrix-robot",
+    "title": "רובוט המטריצה",
+    "description": "נווטו רובוט בתוך מערך דו-ממדי בעזרת אינדקסים וחשיבה אלגוריתמית.",
+    "thumbnail": "assets/thumbnails/matrix-robot.svg",
+    "url": "games/matrix-robot.html",
+    "category": "מערכים ומטריצות"
+  },
+  {
+    "id": "linked-list-interactive-game",
+    "title": "בית הספר הנעול",
+    "description": "תרגלו שרשרת חוליות חד-כיוונית, מצביע head ושדות next דרך חדרים נעולים.",
+    "thumbnail": "assets/thumbnails/linked-list-interactive-game.svg",
+    "url": "games/linked_list_interactive_game.html",
+    "category": "שרשרת חוליות"
+  },
+  {
+    "id": "code-red-opening-year",
+    "title": "מבצע קוד אדום – פעילות פתיחת שנה",
+    "description": "מצגת אינטראקטיבית להצגת תמונות הפעילות P1 עד P8 ברצף.",
+    "thumbnail": "assets/thumbnails/code-red-opening-year.svg",
+    "url": "games/code-red-opening-year.html",
+    "category": "פעילות פתיחת שנה"
+  },
+  {
+    "id": "order-game",
+    "title": "אתגר הסיבוכיות",
+    "description": "זהו את סדר הגודל של קטעי קוד עם לולאות, מערכים ופעולות עזר.",
+    "thumbnail": "assets/thumbnails/order-game.svg",
+    "url": "games/order-game.html",
+    "category": "סיבוכיות אלגוריתמים"
+  },
+  {
+    "id": "train-dispatch",
+    "title": "אתגר תחנת הרכבת",
+    "description": "תרגלו מחסנית ותור דרך ניתוב קרונות לפי LIFO ו-FIFO.",
+    "thumbnail": "assets/thumbnails/train-dispatch.svg",
+    "url": "games/train.html",
+    "category": "מחסניות ותורים"
+  },
+  {
+    "id": "tree-traversal-defense",
+    "title": "הגנת סריקות עצים",
+    "description": "בחרו סריקות מתאימות של עץ בינארי בזמן הנכון.",
+    "thumbnail": "assets/thumbnails/tree-traversal-defense.svg",
+    "url": "games/tree-traversal-defense.html",
+    "category": "עצים בינאריים"
+  },
+  {
+    "id": "code-lab-good1",
+    "title": "מעבדת OOP",
+    "description": "בנו מבנה מחלקות נכון בעזרת תכונות, יחסי הורשה והכלה.",
+    "thumbnail": "assets/thumbnails/code-lab-challenge.svg",
+    "url": "games/good1.html",
+    "category": "מחלקות ועצמים"
+  }
+]

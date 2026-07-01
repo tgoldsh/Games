@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-labelledby="title desc">
+  <title id="title">תצוגה מקדימה למסע מחלקות ב-Java</title>
+  <desc id="desc">מסך פתיחה עם כרטיסי מחלקות וקוד Java</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fde4d8"/>
+      <stop offset="0.55" stop-color="#e8e1f7"/>
+      <stop offset="1" stop-color="#dff1e8"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#53616f" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="750" fill="url(#bg)"/>
+  <rect x="88" y="82" width="1024" height="586" rx="34" fill="#fffefa" opacity="0.92" filter="url(#shadow)"/>
+  <text x="1010" y="168" text-anchor="end" direction="rtl" font-family="Arial, sans-serif" font-size="52" font-weight="800" fill="#25313b">מסע מחלקות</text>
+  <text x="1010" y="226" text-anchor="end" direction="rtl" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#7a609c">הורשה, הכלה והרשאות</text>
+  <g transform="translate(155 285)">
+    <rect width="230" height="235" rx="18" fill="#f8e6a8" stroke="#e4c96f" stroke-width="5"/>
+    <rect width="230" height="58" rx="18" fill="#fff6ce"/>
+    <text x="115" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">Character</text>
+    <text x="32" y="102" font-family="Arial, sans-serif" font-size="23" fill="#25313b">- name</text>
+    <text x="32" y="144" font-family="Arial, sans-serif" font-size="23" fill="#25313b">- health</text>
+    <text x="32" y="186" font-family="Arial, sans-serif" font-size="23" fill="#25313b">+ move()</text>
+  </g>
+  <g transform="translate(455 350)">
+    <rect width="230" height="190" rx="18" fill="#cce8dc" stroke="#79a994" stroke-width="5"/>
+    <rect width="230" height="58" rx="18" fill="#e8f6ef"/>
+    <text x="115" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">Warrior</text>
+    <text x="32" y="108" font-family="Arial, sans-serif" font-size="23" fill="#25313b">extends</text>
+    <text x="32" y="150" font-family="Arial, sans-serif" font-size="23" fill="#25313b">+ attack()</text>
+  </g>
+  <g transform="translate(755 350)">
+    <rect width="230" height="190" rx="18" fill="#ded7f2" stroke="#9b88c7" stroke-width="5"/>
+    <rect width="230" height="58" rx="18" fill="#f0ecfa"/>
+    <text x="115" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="25" font-weight="800" fill="#25313b">Wizard</text>
+    <text x="32" y="108" font-family="Arial, sans-serif" font-size="23" fill="#25313b">extends</text>
+    <text x="32" y="150" font-family="Arial, sans-serif" font-size="23" fill="#25313b">+ cast()</text>
+  </g>
+  <path d="M385 406 C430 390 425 390 455 430" fill="none" stroke="#497b68" stroke-width="9" stroke-linecap="round"/>
+  <path d="M385 406 C655 285 720 330 755 430" fill="none" stroke="#7a609c" stroke-width="9" stroke-linecap="round"/>
+</svg>

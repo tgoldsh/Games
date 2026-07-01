@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>אתגר הסיבוכיות הגדול</title>
+    <!-- Tailwind CSS לעיצוב -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons לאייקונים -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap');
+        body { 
+            font-family: 'Rubik', sans-serif; 
+            background-color: #f8fafc;
+        }
+        .fade-in { 
+            animation: fadeIn 0.4s ease-out; 
+        }
+        @keyframes fadeIn { 
+            from { opacity: 0; transform: translateY(10px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // מאגר השאלות
+        const questions = [
+            {
+                id: 1,
+                code: `public static void printMessage() {\n    System.out.println("hi");\n    System.out.println("bye");\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n קלט כלשהו)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n קלט כלשהו)</div>`, 
+                    `O(n^3)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n קלט כלשהו)</div>`
+                ],
+                correctAnswer: 0,
+                explanation: "לפי המצגת: קוד ללא לולאות המבצע מספר קבוע של פעולות יסוד (כמו הדפסה) הוא בסדר גודל של קבוע - O(1)."
+            },
+            {
+                id: 2,
+                code: `public static void printNumbers(int n) {\n    for (int i = 0; i < n; i++) {\n        System.out.println(i);\n    }\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^3)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`
+                ],
+                correctAnswer: 1,
+                explanation: "לפי המצגת: סיבוכיות של לולאה כללית פשוטה שרצה n פעמים היא O(n). (כאשר n הוא המספר שהתקבל כפרמטר ומייצג את גבול הלולאה)."
+            },
+            {
+                id: 3,
+                code: `public static void printGrid(int n) {\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < n; j++) {\n            System.out.println(i + "," + j);\n        }\n    }\n}`,
+                options: [
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^3)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    "O(1)"
+                ],
+                correctAnswer: 1,
+                explanation: "לפי המצגת: כשיש קטעי קוד שמופיעים אחד בתוך השני (לולאות מקוננות), הסיבוכיות היא מכפלת הסיבוכיות. לכן O(n) * O(n) = O(n^2). (כאשר n מייצג את גבולות שתי הלולאות)."
+            },
+            {
+                id: 4,
+                code: `public static void doSomething(int n) {\n    for (int i = 0; i < 3000000; i++) {\n        System.out.println(n);\n    }\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    "O(3000000)", 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`
+                ],
+                correctAnswer: 0,
+                explanation: "לפי המצגת: סיבוכיות של לולאה לא כללית (שרצה מספר קבוע של פעמים, במקרה זה 3000000) היא סדר גודל של קבוע - O(1). (במקרה זה, n הוא רק הערך המודפס ולא משפיע על מספר החזרות)."
+            },
+            {
+                id: 5,
+                code: `public static void process(int n) {\n    for (int i = 0; i < n/2; i++) {\n        System.out.println(i);\n    }\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n/2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`
+                ],
+                correctAnswer: 2,
+                explanation: "לפי המצגת: בחישובי סיבוכיות מתעלמים מכל הקבועים. הלולאה רצה n/2 פעמים (כאשר n הוא הפרמטר שהתקבל), ולכן O(n/2) שווה ערך ל-O(n)."
+            },
+            {
+                id: 6,
+                code: `public static void twoLoops(int n) {\n    for (int i = 0; i < n; i++) {\n        System.out.println("Loop 1");\n    }\n    for (int j = 0; j < n; j++) {\n        System.out.println("Loop 2");\n    }\n}`,
+                options: [
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(2n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    "O(1)"
+                ],
+                correctAnswer: 0,
+                explanation: "לפי המצגת: כשיש קטעי קוד שמופיעים אחד אחרי השני, היעילות היא סכום היעילות. O(n) + O(n) = O(2n). מכיוון שמתעלמים מקבועים, הסיבוכיות היא O(n). (כאשר n מייצג את מספר הפעמים שכל לולאה רצה)."
+            },
+            {
+                id: 7,
+                code: `// נתון: findMax רצה בסיבוכיות O(m) כאשר m הוא אורך המערך\npublic static void example(int[] arr, int n) {\n    for(int i = 1; i <= n; i++){\n        int max = findMax(arr);\n        System.out.println(max);\n    }\n}`,
+                options: [
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(m)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(m אורך המערך)</div>`, 
+                    `O(n+m)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר, m אורך מערך)</div>`, 
+                    `O(n*m)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר, m אורך מערך)</div>`
+                ],
+                correctAnswer: 3,
+                explanation: "לפי המצגת: סיבוכיות של פעולה שקוראת לפעולה בתוך לולאה. לולאה שרצה n פעמים כפול פעולה שרצה בסיבוכיות O(m) ייתן לנו O(n*m). (כאשר n הוא גבול הלולאה ו-m הוא אורך המערך)."
+            },
+            {
+                id: 8,
+                code: `public static void printStars(int n) {\n    for (int i = 0; i < n; i++) {\n        System.out.print("*");\n    }\n}\n\npublic static void show(int n) {\n    System.out.println("Start");\n    printStars(n);\n    System.out.println("End");\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^3)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`
+                ],
+                correctAnswer: 1,
+                explanation: "הפעולה show קוראת לפעולה printStars. הפעולה printStars מכילה לולאה שרצה n פעמים (n הוא הפרמטר שהתקבל) ולכן סיבוכיותה O(n). שאר הפקודות ב-show הן O(1). סך הכל הסיבוכיות היא O(n)."
+            },
+            {
+                id: 9,
+                code: `public static void printLine(int m) {\n    for (int i = 0; i < m; i++) {\n        System.out.print("-");\n    }\n}\n\npublic static void drawRectangle(int n) {\n    for (int i = 0; i < n; i++) {\n        printLine(n);\n        System.out.println();\n    }\n}`,
+                options: [
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n+m)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר, m הוא הפרמטר)</div>`, 
+                    `O(n*m)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר, m הוא הפרמטר)</div>`
+                ],
+                correctAnswer: 1,
+                explanation: "הפעולה drawRectangle מכילה לולאה שרצה n פעמים. בתוך הלולאה יש קריאה לפעולה printLine שרצה n פעמים . לכן הסיבוכיות היא מכפלתן: O(n^2)."
+            },
+            {
+                id: 10,
+                code: `public static void countdown(int[] arr) {\n    int i = arr.length;\n    while (i > 0) {\n        System.out.println(i);\n        i--;\n    }\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא הפרמטר)</div>`, 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n הוא אורך המערך)</div>`
+                ],
+                correctAnswer: 3,
+                explanation: "בלולאת while המשתנה i מתחיל מאורך המערך ויורד ב-1 בכל איטרציה עד שהוא מגיע ל-0, לכן הלולאה תרוץ בדיוק כמות פעמים שזהה לאורך המערך(כאשר n הוא אורך המערך). לכן הסיבוכיות היא O(n)."
+            },
+            {
+                id: 11,
+                code: `// נתון: n מייצג את כמות הספרות במספר\n// וכן הפעולה Math.max רצה בסיבוכיות O(1)\npublic static int maxDigit(int num) {\n    if(num < 10)\n        return num;\n    else {\n        return Math.max(num % 10, maxDigit(num / 10));\n    }\n}`,
+                options: [
+                    "O(1)", 
+                    `O(n)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n כמות הספרות)</div>`, 
+                    `O(n^2)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n כמות הספרות)</div>`, 
+                    `O(n^3)<div class="text-sm font-normal mt-1 opacity-80" dir="rtl">(n כמות הספרות)</div>`
+                ],
+                correctAnswer: 1,
+                explanation: "לפי המצגת: סיבוכיות של פונקציה רקורסיבית שווה לסיבוכיות הפעולה עצמה מלבד הקריאה הרקורסיבית (במקרה זה הפעולה max בסיבוכיות O(1)) כפול מספר הקריאות הרקורסיביות (n מייצג את כמות הספרות במספר). לכן O(1) * n = O(n)."
+            }
+        ];
+
+        // מצב המשחק
+        let gameState = 'start'; // 'start', 'playing', 'end'
+        let currentQuestionIndex = 0;
+        let correctAnswers = 0;
+        let selectedOption = null;
+        let isAnswerChecked = false;
+        let playerName = '';
+
+        // פעולות משחק
+        function startGame() {
+            const nameInput = document.getElementById('playerNameInput');
+            const errorMsg = document.getElementById('nameError');
+            
+            if (nameInput && nameInput.value.trim() === '') {
+                errorMsg.classList.remove('hidden');
+                nameInput.classList.add('border-red-500');
+                nameInput.focus();
+                return;
+            }
+            
+            if (nameInput) {
+                playerName = nameInput.value.trim();
+            }
+
+            gameState = 'playing';
+            currentQuestionIndex = 0;
+            correctAnswers = 0;
+            selectedOption = null;
+            isAnswerChecked = false;
+            render();
+        }
+
+        function resetToStart() {
+            gameState = 'start';
+            render();
+        }
+
+        function selectOption(index) {
+            if (isAnswerChecked) return;
+            selectedOption = index;
+            render();
+        }
+
+        function checkAnswer() {
+            if (selectedOption === null) return;
+            isAnswerChecked = true;
+            if (selectedOption === questions[currentQuestionIndex].correctAnswer) {
+                correctAnswers++;
+            }
+            render();
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                selectedOption = null;
+                isAnswerChecked = false;
+            } else {
+                gameState = 'end';
+            }
+            render();
+        }
+
+        // חישוב ציון נוכחי מתוך 100
+        function calculateScore() {
+            return Math.round((correctAnswers / questions.length) * 100);
+        }
+
+        // רינדור המסך
+        function render() {
+            const app = document.getElementById('app');
+            let html = '';
+
+            if (gameState === 'start') {
+                html = `
+                <div class="flex items-center justify-center min-h-screen p-4">
+                    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center border-t-8 border-blue-500">
+                        <div class="flex justify-center mb-6">
+                            <div class="bg-blue-100 p-4 rounded-full">
+                                <i data-lucide="code-2" class="w-12 h-12 text-blue-600"></i>
+                            </div>
+                        </div>
+                        <h1 class="text-3xl font-bold text-slate-800 mb-4">אתגר הסיבוכיות הגדול!</h1>
+                        <p class="text-slate-600 mb-6 leading-relaxed">
+                            בואו נבדוק עד כמה אתם שולטים בחישובי סיבוכיות זמן ריצה ב-Java. 
+                            המשחק מבוסס על החומר שנלמד בכיתה.
+                        </p>
+                        
+                        <div class="mb-6 relative text-right">
+                            <label for="playerNameInput" class="block text-slate-700 font-bold mb-2">איך קוראים לך?</label>
+                            <input type="text" id="playerNameInput" value="${playerName}" placeholder="הכנס/י שם פרטי ומשפחה..." class="w-full p-4 border-2 border-slate-200 rounded-xl text-center text-lg focus:border-blue-500 focus:outline-none transition-colors">
+                            <p id="nameError" class="text-red-500 text-sm mt-2 hidden font-bold text-center">חובה להזין שם כדי להתחיל!</p>
+                        </div>
+
+                        <button onclick="startGame()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-xl transition-all transform hover:scale-105 flex items-center justify-center gap-2 text-lg">
+                            <i data-lucide="play" class="w-5 h-5"></i>
+                            בואו נתחיל!
+                        </button>
+                    </div>
+                </div>`;
+            } else if (gameState === 'end') {
+                const finalScore = calculateScore();
+                const isPerfect = finalScore === 100;
+                const isGood = finalScore >= 70 && !isPerfect;
+                
+                let feedbackText = '';
+                if (isPerfect) feedbackText = 'מושלם! אתה מוכן לחלוטין לבגרות! 🏆';
+                else if (isGood) feedbackText = 'עבודה יפה! יש לך שליטה טובה בחומר. 👏';
+                else feedbackText = 'מומלץ לעבור שוב על המצגת כדי לחזק את ההבנה. 💪';
+
+                html = `
+                <div class="flex items-center justify-center min-h-screen p-4">
+                    <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center border-t-8 border-blue-500 fade-in">
+                        <div class="flex justify-center mb-6">
+                            <div class="p-4 rounded-full ${isPerfect ? 'bg-yellow-100' : 'bg-blue-100'}">
+                                <i data-lucide="trophy" class="w-12 h-12 ${isPerfect ? 'text-yellow-500' : 'text-blue-500'}"></i>
+                            </div>
+                        </div>
+                        <h2 class="text-3xl font-bold text-slate-800 mb-2">כל הכבוד, ${playerName}!</h2>
+                        <p class="text-lg text-slate-600 mb-6">סיימת את המשחק. הציון הסופי שלך הוא:</p>
+                        
+                        <div class="text-6xl font-black text-blue-600 mb-6">${finalScore}</div>
+                        
+                        <p class="${isPerfect ? 'text-green-600' : 'text-blue-600'} font-bold mb-8 text-lg">${feedbackText}</p>
+
+                        <button onclick="resetToStart()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 px-8 rounded-xl transition-all flex items-center justify-center gap-2">
+                            <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                            שחקו שוב
+                        </button>
+                    </div>
+                </div>`;
+            } else {
+                const q = questions[currentQuestionIndex];
+                const safeCode = q.code.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                const currentScore = calculateScore();
+                
+                let optionsHtml = q.options.map((opt, i) => {
+                    // הוספנו flex flex-col items-center justify-center כדי לסדר את האלמנטים אחד מתחת לשני
+                    let btnClass = "p-4 border-2 rounded-xl text-lg font-bold transition-all text-center cursor-pointer flex flex-col items-center justify-center gap-1 ";
+                    if (!isAnswerChecked) {
+                        btnClass += selectedOption === i ? "border-blue-500 bg-blue-50 text-blue-700" : "border-slate-200 hover:border-blue-300 hover:bg-slate-50 text-slate-700";
+                    } else {
+                        if (i === q.correctAnswer) {
+                            btnClass += "border-green-500 bg-green-50 text-green-700";
+                        } else if (i === selectedOption) {
+                            btnClass += "border-red-500 bg-red-50 text-red-700";
+                        } else {
+                            btnClass += "border-slate-200 text-slate-400 opacity-50";
+                        }
+                    }
+                    return `<button onclick="selectOption(${i})" ${isAnswerChecked ? 'disabled' : ''} class="${btnClass}" dir="ltr">${opt}</button>`;
+                }).join('');
+
+                let feedbackHtml = '';
+                if (!isAnswerChecked) {
+                    feedbackHtml = `
+                        <button onclick="checkAnswer()" ${selectedOption === null ? 'disabled' : ''} class="w-full py-4 rounded-xl font-bold text-lg transition-all ${selectedOption !== null ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}">
+                            בדוק תשובה
+                        </button>`;
+                } else {
+                    const isCorrect = selectedOption === q.correctAnswer;
+                    feedbackHtml = `
+                        <div class="fade-in">
+                            <div class="p-4 rounded-xl mb-6 flex items-start gap-4 ${isCorrect ? 'bg-green-50 border border-green-200' : 'bg-red-50 border border-red-200'}">
+                                ${isCorrect ? 
+                                    '<i data-lucide="check-circle-2" class="w-6 h-6 text-green-600 flex-shrink-0 mt-1"></i>' : 
+                                    '<i data-lucide="x-circle" class="w-6 h-6 text-red-600 flex-shrink-0 mt-1"></i>'}
+                                <div>
+                                    <h3 class="font-bold mb-1 ${isCorrect ? 'text-green-800' : 'text-red-800'}">
+                                        ${isCorrect ? 'תשובה נכונה!' : 'טעות!'}
+                                    </h3>
+                                    <p class="text-slate-700 flex items-start gap-2 mt-2 leading-relaxed">
+                                        <i data-lucide="book-open" class="w-5 h-5 text-slate-400 flex-shrink-0 mt-0.5"></i>
+                                        ${q.explanation}
+                                    </p>
+                                </div>
+                            </div>
+                            <button onclick="nextQuestion()" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-xl transition-all shadow-md">
+                                ${currentQuestionIndex < questions.length - 1 ? 'לשאלה הבאה' : 'סיום משחק'}
+                            </button>
+                        </div>`;
+                }
+
+                html = `
+                <div class="p-4 md:p-8 max-w-3xl mx-auto fade-in">
+                    <div class="flex justify-between items-center mb-8 bg-white p-4 rounded-xl shadow-sm">
+                        <div class="font-bold text-slate-700">שאלה ${currentQuestionIndex + 1} מתוך ${questions.length}</div>
+                        <div class="font-bold text-blue-600 flex items-center gap-2">
+                            <i data-lucide="trophy" class="w-5 h-5"></i> ציון ביניים: ${currentScore}/100
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                        <div class="p-6 md:p-8">
+                            <h2 class="text-xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <i data-lucide="code-2" class="text-blue-500"></i>
+                                מהי סיבוכיות זמן הריצה של קטע הקוד הבא?
+                            </h2>
+                            
+                            <div class="bg-slate-900 rounded-xl p-4 mb-8 overflow-x-auto" dir="ltr">
+                                <pre class="text-green-400 font-mono text-sm md:text-base leading-relaxed"><code>${safeCode}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                                ${optionsHtml}
+                            </div>
+
+                            <div class="border-t border-slate-100 pt-6">
+                                ${feedbackHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            app.innerHTML = html;
+            // טעינה מחדש של האייקונים אחרי שינוי ה-HTML
+            lucide.createIcons();
+        }
+
+        // טעינה ראשונית של המשחק
+        render();
+    </script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+html_content_final = """<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeQuest: Java OOP - Inheritance, Composition & Access Modifiers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --primary: #2563eb;
+            --success: #059669;
+            --warn: #d97706;
+            --code-bg: #1e293b;
+            --code-text: #7dd3fc;
+            --composition-purple: #a855f7;
+            --protected-color: #f59e0b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Assistant', sans-serif;
+            background-color: var(--bg);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto; /* מאפשר גלילה מלאה של כל הדף */
+        }
+
+        header {
+            background: var(--white);
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .game-wrapper {
+            display: grid;
+            grid-template-columns: 300px 1fr 450px;
+            flex-grow: 1;
+        }
+
+        /* Sidebar - Bank */
+        .bank {
+            background: var(--white);
+            border-left: 1px solid #e2e8f0;
+            padding: 25px;
+            height: fit-content;
+            position: sticky;
+            top: 80px;
+        }
+        .bank-title { font-weight: bold; margin-bottom: 15px; border-bottom: 2px solid var(--primary); padding-bottom: 5px; }
+
+        .draggable-item {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: grab;
+            font-family: 'Fira Code', monospace;
+            font-size: 13px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .draggable-item:hover { border-color: var(--primary); background: #eff6ff; }
+        .item-label { font-size: 10px; color: #64748b; background: #e2e8f0; padding: 2px 6px; border-radius: 4px; }
+
+        /* Workspace */
+        .workspace { padding: 30px; position: relative; }
+
+        .story-box {
+            background: #fff1f2;
+            border-right: 5px solid #e11d48;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .cards-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+        }
+        .card strong { color: var(--primary); display: block; margin-bottom: 5px; }
+
+        .classes-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 60px;
+            margin-top: 30px;
+        }
+
+        .class-box {
+            background: white;
+            border: 2px solid #475569;
+            border-radius: 8px;
+            width: 240px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+        }
+
+        .class-name {
+            background: #e2e8f0;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            border-bottom: 2px solid #475569;
+            position: relative;
+        }
+
+        .extends-btn {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--warn);
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            border-radius: 12px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .extends-btn.active { background: var(--success); }
+
+        .class-content {
+            padding: 10px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: #fcfcfc;
+            min-height: 50px;
+        }
+
+        /* Access Modifier Indicator */
+        .modifier-badge {
+            cursor: pointer;
+            font-family: monospace;
+            font-weight: bold;
+            margin-left: 8px;
+            padding: 0 5px;
+            border-radius: 3px;
+            user-select: none;
+            display: inline-block;
+        }
+        .mod-private { color: #ef4444; background: #fee2e2; }
+        .mod-protected { color: var(--protected-color); background: #fffbeb; border: 1px solid var(--protected-color); }
+
+        /* SVG layer for lines */
+        .svg-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
+        /* Right Panel */
+        .panel-right {
+            background: white;
+            border-right: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 80px;
+            height: calc(100vh - 80px);
+        }
+
+        .code-title { padding: 15px; font-weight: bold; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+
+        .code-window {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            font-family: 'Fira Code', monospace;
+            font-size: 14px;
+            direction: ltr; /* שמירה על יישור לשמאל */
+            text-align: left;
+            flex-grow: 1;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .feedback-area {
+            padding: 20px;
+            background: #f1f5f9;
+            border-top: 1px solid #e2e8f0;
+            min-height: 150px;
+        }
+        .feedback-msg {
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+            background: #fff;
+            border-right: 4px solid #64748b;
+        }
+        .feedback-msg.success { border-right-color: var(--success); background: #ecfdf5; color: #065f46; }
+        .feedback-msg.warn { border-right-color: var(--warn); background: #fffbeb; color: #92400e; }
+
+        .footer-actions { padding: 20px; background: white; border-top: 1px solid #e2e8f0; }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        .btn-next { background: var(--success); display: none; }
+
+        .stage-2, .stage-3 { display: none; }
+        .composition-class { border: 2px dashed var(--composition-purple); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 style="color: var(--primary);">CodeQuest <span id="stage-info" style="font-weight: normal; color: #64748b; font-size: 18px;">| שלב 1: ירושה (Is-A)</span></h1>
+        </div>
+        <div id="stage-counter" style="font-weight: bold;">שלב 1 מתוך 3</div>
+    </header>
+
+    <div class="game-wrapper">
+        <div class="bank">
+            <div class="bank-title">בנק תכונות</div>
+            <div class="draggable-item" draggable="true" id="item-name" data-val="String name"><span>String name</span><span class="item-label">שם</span></div>
+            <div class="draggable-item" draggable="true" id="item-hp" data-val="int healthPoints"><span>int healthPoints</span><span class="item-label">חיים</span></div>
+            <div class="draggable-item" draggable="true" id="item-sword" data-val="String swordType"><span>String swordType</span><span class="item-label">נשק</span></div>
+            <div class="draggable-item" draggable="true" id="item-mana" data-val="int mana"><span>int mana</span><span class="item-label">מאנה</span></div>
+            
+            <div class="stage-2">
+                <div class="bank-title" style="margin-top: 30px; color: var(--composition-purple);">תכונות הכלה (Has-A)</div>
+                <div class="draggable-item" draggable="true" id="item-mtype" data-val="String type"><span>String type</span><span class="item-label">חיה</span></div>
+                <div class="draggable-item" draggable="true" id="item-mspeed" data-val="int speed"><span>int speed</span><span class="item-label">מהירות</span></div>
+                <div class="draggable-item" draggable="true" id="item-mobj" data-val="Mount myMount" style="border: 1px solid var(--composition-purple);"><span>Mount myMount</span><span class="item-label" style="background: var(--composition-purple); color: white;">אובייקט</span></div>
+            </div>
+        </div>
+
+        <div class="workspace" id="main-workspace">
+            <div class="story-box">
+                <h3 id="story-title">📜 משימת הסטודיו: ארכיטקטורה</h3>
+                <p id="story-text">עלינו להגדיר דמויות למשחק. לכל דמות יש שם וחיים. השתמש ב-<b>extends</b> כדי למנוע כפילויות של שם וחיים!</p>
+            </div>
+
+            <div class="cards-row" id="cards-container">
+                <div class="card"><strong>Character</strong>מחלקה כללית המחזיקה שם ונקודות חיים.</div>
+                <div class="card"><strong>Warrior</strong>לוחם הוא דמות, אך מחזיק גם בחרב.</div>
+                <div class="card"><strong>Wizard</strong>קוסם הוא דמות, אך בעל מדד מאנה.</div>
+            </div>
+
+            <svg class="svg-layer" id="svg-lines">
+                <defs>
+                    <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+                    </marker>
+                    <marker id="diamond-composition" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                        <path d="M 0 5 L 5 0 L 10 5 L 5 10 z" fill="#a855f7" />
+                    </marker>
+                </defs>
+            </svg>
+
+            <div class="classes-container">
+                <div class="class-box" id="box-Character" data-name="Character">
+                    <div class="class-name">Character</div>
+                    <div class="class-content" ondragover="e_over(event)" ondrop="e_drop(event)"></div>
+                </div>
+
+                <div style="display: flex; gap: 40px; justify-content: center; width: 100%; flex-wrap: wrap;">
+                    <div class="class-box" id="box-Warrior" data-name="Warrior">
+                        <div class="class-name">
+                            <button class="extends-btn" id="btn-warrior" onclick="do_ext('Warrior')">extends?</button>
+                            Warrior
+                        </div>
+                        <div class="class-content" ondragover="e_over(event)" ondrop="e_drop(event)"></div>
+                    </div>
+
+                    <div class="class-box" id="box-Wizard" data-name="Wizard">
+                        <div class="class-name">
+                            <button class="extends-btn" id="btn-wizard" onclick="do_ext('Wizard')">extends?</button>
+                            Wizard
+                        </div>
+                        <div class="class-content" ondragover="e_over(event)" ondrop="e_drop(event)"></div>
+                    </div>
+
+                    <div class="class-box composition-class stage-2" id="box-Mount" data-name="Mount">
+                        <div class="class-name" style="background: var(--composition-purple); color: white;">Mount</div>
+                        <div class="class-content" ondragover="e_over(event)" ondrop="e_drop(event)"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-right">
+            <div class="code-title">תצוגת קוד Java (LTR)</div>
+            <div class="code-window" id="java-code"></div>
+            
+            <div class="feedback-area">
+                <div class="feedback-msg" id="msg">גרור תכונות למחלקות כדי להתחיל במשימה...</div>
+            </div>
+
+            <div class="footer-actions">
+                <button class="btn" id="btn-validate" onclick="check_game()">בדוק פתרון!</button>
+                <button class="btn btn-next" id="btn-next" onclick="next_level()">עבור לשלב הבא ➔</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let stage = 1;
+        const game = {
+            ext: { Warrior: false, Wizard: false },
+            data: { Character: [], Warrior: [], Wizard: [], Mount: [] },
+            visibility: {} // ישמור האם המשתנה הוא private או protected
+        };
+
+        document.querySelectorAll('.draggable-item').forEach(el => {
+            el.ondragstart = (e) => {
+                e.dataTransfer.setData('id', e.target.id);
+                e.dataTransfer.setData('origin', e.target.parentElement.closest('.class-box')?.dataset.name || 'bank');
+            };
+        });
+
+        function e_over(e) { e.preventDefault(); }
+
+        function e_drop(e) {
+            e.preventDefault();
+            const id = e.dataTransfer.getData('id');
+            const origin = e.dataTransfer.getData('origin');
+            const targetBox = e.target.closest('.class-box');
+            const target = targetBox.dataset.name;
+            const el = document.getElementById(id);
+
+            if (origin !== 'bank') game.data[origin] = game.data[origin].filter(i => i !== id);
+            
+            if (!game.data[target].includes(id)) {
+                targetBox.querySelector('.class-content').appendChild(el);
+                game.data[target].push(id);
+                
+                if (!game.visibility[id]) game.visibility[id] = 'private';
+                
+                // הוספת תגית נראות UML במידה והיא לא קיימת
+                if (!el.querySelector('.modifier-badge')) {
+                    const badge = document.createElement('span');
+                    badge.className = 'modifier-badge mod-private';
+                    badge.textContent = '-'; // ברירת מחדל private בתקן UML
+                    badge.title = 'Access Modifier (לחץ לשינוי בשלב ג)';
+                    badge.onclick = (event) => toggleModifier(id, event);
+                    el.prepend(badge);
+                }
+            }
+            render();
+        }
+
+        function toggleModifier(id, event) {
+            if (stage < 3) return; // שינוי מותר רק בשלב ג'
+            game.visibility[id] = (game.visibility[id] === 'private') ? 'protected' : 'private';
+            const badge = document.getElementById(id).querySelector('.modifier-badge');
+            badge.textContent = (game.visibility[id] === 'private') ? '-' : '#'; // # מסמל protected ב-UML
+            badge.className = `modifier-badge mod-${game.visibility[id]}`;
+            render();
+        }
+
+        function do_ext(cls) {
+            game.ext[cls] = !game.ext[cls];
+            render();
+        }
+
+        function render() {
+            const svg = document.getElementById('svg-lines');
+            svg.querySelectorAll('line').forEach(l => l.remove());
+            const workspaceRect = document.getElementById('main-workspace').getBoundingClientRect();
+            const parentBox = document.getElementById('box-Character').getBoundingClientRect();
+            
+            const px = parentBox.left + parentBox.width/2 - workspaceRect.left;
+            const py = parentBox.bottom - workspaceRect.top;
+
+            // 1. חצי ירושה
+            ['Warrior', 'Wizard'].forEach(sub => {
+                const btn = document.getElementById(`btn-${sub.toLowerCase()}`);
+                if (game.ext[sub]) {
+                    const subBox = document.getElementById(`box-${sub}`).getBoundingClientRect();
+                    const sx = subBox.left + subBox.width/2 - workspaceRect.left;
+                    const sy = subBox.top - workspaceRect.top;
+
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', sx); line.setAttribute('y1', sy);
+                    line.setAttribute('x2', px); line.setAttribute('y2', py + 10);
+                    line.setAttribute('stroke', '#475569'); line.setAttribute('stroke-width', '3');
+                    line.setAttribute('marker-end', 'url(#arrow)');
+                    svg.appendChild(line);
+
+                    btn.textContent = "extends Character"; btn.classList.add('active');
+                } else {
+                    btn.textContent = "extends?"; btn.classList.remove('active');
+                }
+            });
+
+            // 2. חץ הכלה דינמי עם מעוין מלא (Composition)
+            if (stage >= 2 && game.data.Character.includes('item-mobj')) {
+                const mountBox = document.getElementById('box-Mount').getBoundingClientRect();
+                const mx = mountBox.left + mountBox.width/2 - workspaceRect.left;
+                const my = mountBox.top - workspaceRect.top;
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', px); line.setAttribute('y1', py);
+                line.setAttribute('x2', mx); line.setAttribute('y2', my - 10);
+                line.setAttribute('stroke', '#a855f7'); line.setAttribute('stroke-width', '4');
+                line.setAttribute('marker-start', 'url(#diamond-composition)');
+                svg.appendChild(line);
+            }
+
+            // עדכון קוד Java בלייב לשמאל
+            let java = "";
+            Object.keys(game.data).forEach(cls => {
+                if (cls === 'Mount' && stage === 1) return;
+                
+                const extStr = (game.ext[cls]) ? " extends Character" : "";
+                java += `public class ${cls}${extStr} {\n`;
+                
+                game.data[cls].forEach(id => {
+                    const val = document.getElementById(id).dataset.val;
+                    const vis = game.visibility[id] || 'private';
+                    java += `    ${vis} ${val};\n`;
+                });
+                
+                java += `}\n\n`;
+            });
+            document.getElementById('java-code').textContent = java;
+        }
+
+        function check_game() {
+            const msg = document.getElementById('msg');
+            const d = game.data;
+
+            if (stage === 1) {
+                const extOk = game.ext.Warrior && game.ext.Wizard;
+                const baseFilled = d.Character.includes('item-name') && d.Character.includes('item-hp');
+                const subsClean = d.Warrior.length === 1 && d.Wizard.length === 1;
+
+                if (extOk && baseFilled && subsClean) {
+                    msg.className = "feedback-msg success";
+                    msg.textContent = "מעולה! בנית ירושה מושלמת. לחץ על כפתור המשך כדי לעבור לשלב ב'";
+                    document.getElementById('btn-next').style.display = "block";
+                } else {
+                    msg.className = "feedback-msg warn";
+                    msg.textContent = "רמז: ודא ששמת את ה'שם' וה'חיים' בתוך Character, והפעלת extends משני הגיבורים.";
+                }
+            } else if (stage === 2) {
+                const mountFilled = d.Mount.includes('item-mtype') && d.Mount.includes('item-mspeed');
+                const compositionOk = d.Character.includes('item-mobj');
+
+                if (mountFilled && compositionOk) {
+                    msg.className = "feedback-msg success";
+                    msg.textContent = "מדהים! בנית יחס הכלה (Composition) ויצרת קשר אובייקטים חזק! לחץ על המשך לשלב ג'.";
+                    document.getElementById('btn-next').style.display = "block";
+                } else {
+                    msg.className = "feedback-msg warn";
+                    msg.textContent = "רמז: שים את פרטי החיה בתוך מחלקת Mount, ואת האובייקט Mount myMount בתוך Character.";
+                }
+            } else if (stage === 3) {
+                const nameProtected = game.visibility['item-name'] === 'protected';
+                const hpProtected = game.visibility['item-hp'] === 'protected';
+
+                if (nameProtected && hpProtected) {
+                    msg.className = "feedback-msg success";
+                    msg.textContent = "כל הכבוד! הפכת את התכונות ל-protected (#). עכשיו המחלקות היורשות יכולות לגשת אליהן ישירות ללא תיווך חיצוני!";
+                } else {
+                    msg.className = "feedback-msg warn";
+                    msg.textContent = "רמז: לחץ על הסימון '-' (private) ליד השם והחיים בתוך מחלקת Character כדי להפוך אותם ל-protected (#).";
+                }
+            }
+        }
+
+        function next_level() {
+            if (stage === 1) {
+                stage = 2;
+                document.getElementById('stage-info').textContent = "| שלב 2: הכלה (Has-A)";
+                document.getElementById('stage-counter').textContent = "שלב 2 מתוך 3";
+                document.getElementById('story-title').textContent = "🐎 משימה: חיות רכיבה";
+                document.getElementById('story-text').textContent = "הדמויות רוצות חיות רכיבה. סדר את מאפייני ה-Mount וגרור את משתנה האובייקט Mount myMount לתוך Character כדי להחיל יחס הכלה.";
+                
+                document.querySelectorAll('.stage-2').forEach(el => el.style.display = "block");
+                
+                const card2 = document.createElement('div');
+                card2.className = 'card';
+                card2.style.border = "2px dashed var(--composition-purple)";
+                card2.innerHTML = "<strong>Mount</strong>יישות המייצגת חיה. הדמויות יכילו אותה כמשתנה פנימי.";
+                document.getElementById('cards-container').appendChild(card2);
+            } else if (stage === 2) {
+                stage = 3;
+                document.getElementById('stage-info').textContent = "| שלב 3: הרשאות גישה (Protected)";
+                document.getElementById('stage-counter').textContent = "שלב 3 מתוך 3";
+                document.getElementById('story-title').textContent = "🛡️ משימה: שינוי ל-Protected";
+                document.getElementById('story-text').textContent = "הקוד מאובטח כעת, אך מחלקות הבנות (Warrior, Wizard) רוצות לגשת לשם ולחיים של האבא ישירות. לחץ על ה-'-' שליד התכונות בתוך Character כדי להפוך אותן ל-protected (#).";
+            }
+            document.getElementById('btn-next').style.display = "none";
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>
+
